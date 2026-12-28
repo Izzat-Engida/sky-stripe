@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
-import { Bell, Camera, ChevronLeft, ChevronRight, Share } from 'lucide-react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Bell, Camera, ChevronLeft, ChevronRight, ImagePlus, Share } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,6 +30,17 @@ export default function StripScreen() {
   // Null follows the calendar: this month, and its newest photo.
   const [chosenMonth, setChosenMonth] = useState<Month | null>(null);
   const [chosenDay, setChosenDay] = useState<string | null>(null);
+
+  // After adding photos from the gallery, go to the newest one.
+  const { added } = useLocalSearchParams<{ added?: string }>();
+  const [shownAdded, setShownAdded] = useState<string>();
+  if (added !== shownAdded) {
+    setShownAdded(added);
+    if (added) {
+      setChosenMonth(parseKey(added));
+      setChosenDay(added);
+    }
+  }
 
   const shown = chosenMonth ?? thisMonth;
   const { days, firstDay } = useYear(shown.year);
@@ -88,7 +99,7 @@ export default function StripScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push('/reminder')}
-            style={({ pressed }) => [styles.reminder, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.link, pressed && styles.pressed]}
           >
             <Bell size={18} strokeWidth={1.5} color={colors.inkSoft} />
             <Text style={styles.hint}>
@@ -100,6 +111,14 @@ export default function StripScreen() {
             </Text>
           </Pressable>
         ) : null}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/import')}
+          style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+        >
+          <ImagePlus size={18} strokeWidth={1.5} color={colors.inkSoft} />
+          <Text style={styles.hint}>Add photos from your gallery</Text>
+        </Pressable>
       </ScrollView>
 
       <View style={styles.footer}>
@@ -148,13 +167,12 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   // Room above for the pencil circle, which reaches outside its photo.
   scrollContent: { paddingTop: space.sm, paddingBottom: space.md },
-  reminder: {
+  link: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
     minHeight: touch,
-    marginTop: space.sm,
     paddingHorizontal: space.md,
   },
   pressed: { opacity: 0.6 },

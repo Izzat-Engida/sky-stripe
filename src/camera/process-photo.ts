@@ -15,36 +15,56 @@ const SAMPLE: Size = { width: 96, height: 240 };
 /** Width of the sky picture used by the squeeze animation. */
 const SKY_WIDTH = 720;
 
-export type ProcessedPhoto = {
-  uri: string;
-  stripe: RGB[];
+export type ProcessedPhoto = { uri: string; stripe: RGB[] };
+
+export type ProcessedShot = ProcessedPhoto & {
   /** The sky inside the guide box. */
   sky: SkImage;
 };
 
-/** Turns a camera photo into the smaller photo we keep and its stripe. */
-export async function processPhoto(uri: string, view: Size): Promise<ProcessedPhoto> {
+/** Turns a photo into the smaller photo we keep and its stripe. */
+export const processPhoto = (uri: string, view: Size): Promise<ProcessedPhoto> => withSky(uri, view, keepPhoto);
+
+/** The same for a camera photo, with a picture of the sky for the squeeze. */
+export const processShot = (uri: string, view: Size): Promise<ProcessedShot> =>
+  withSky(uri, view, async (photo, sky) => {
+    const kept = await keepPhoto(photo, sky);
+    const height = Math.round((SKY_WIDTH * sky.height) / sky.width);
+    return { ...kept, sky: await resized(sky, { width: SKY_WIDTH, height }) };
+  });
+
+/** Opens a photo and cuts out its sky, then frees both. Large photos would otherwise pile up in memory. */
+async function withSky<T>(uri: string, view: Size, work: (photo: ImageRef, sky: ImageRef) => Promise<T>): Promise<T> {
   // Loading through the manipulator also turns the photo upright.
   const photo = await ImageManipulator.manipulate(uri, {
     maxWidth: PHOTO_SIZE,
     maxHeight: PHOTO_SIZE,
   }).renderAsync();
+  try {
+    const sky = await ImageManipulator.manipulate(photo).crop(guideCrop(photo, view)).renderAsync();
+    try {
+      return await work(photo, sky);
+    } finally {
+      sky.release();
+    }
+  } finally {
+    photo.release();
+  }
+}
 
-  const sky = await ImageManipulator.manipulate(photo)
-    .crop(guideCrop(photo, view))
-    .renderAsync();
-  const sample = await ImageManipulator.manipulate(sky).resize(SAMPLE).renderAsync();
-  const picture = await ImageManipulator.manipulate(sky)
-    .resize({ width: SKY_WIDTH, height: Math.round((SKY_WIDTH * sky.height) / sky.width) })
-    .renderAsync();
-
-  const pixels = readPixels(await toSkia(sample));
+async function keepPhoto(photo: ImageRef, sky: ImageRef): Promise<ProcessedPhoto> {
+  const pixels = readPixels(await resized(sky, SAMPLE));
   const saved = await photo.saveAsync({ format: SaveFormat.JPEG, compress: 0.85 });
-  return {
-    uri: saved.uri,
-    stripe: extractStripe(pixels, SAMPLE.width, SAMPLE.height),
-    sky: await toSkia(picture),
-  };
+  return { uri: saved.uri, stripe: extractStripe(pixels, SAMPLE.width, SAMPLE.height) };
+}
+
+async function resized(image: ImageRef, size: Size): Promise<SkImage> {
+  const small = await ImageManipulator.manipulate(image).resize(size).renderAsync();
+  try {
+    return await toSkia(small);
+  } finally {
+    small.release();
+  }
 }
 
 async function toSkia(image: ImageRef): Promise<SkImage> {

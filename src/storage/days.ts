@@ -1,8 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import type { RGB } from '../color/stripe.ts';
-import { dayKey } from '../dates.ts';
-import { decodeStripe, encodeStripe, type Day } from './day.ts';
+import { decodeStripe, encodeStripe, type Day, type Moment } from './day.ts';
 
 export type Database = Pick<SQLiteDatabase, 'execAsync' | 'runAsync' | 'getFirstAsync' | 'getAllAsync'>;
 
@@ -81,14 +80,13 @@ export async function getYear(db: Database, year: number): Promise<Day[]> {
 export async function recordDay(
   db: Database,
   photos: PhotoFiles,
-  { photoUri, stripe, takenAt }: { photoUri: string; stripe: RGB[]; takenAt: Date },
+  { photoUri, stripe, day, takenAt, utcOffset }: Moment & { photoUri: string; stripe: RGB[] },
 ): Promise<Day> {
-  const day = dayKey(takenAt);
   const earlier = await getDay(db, day);
   const record: Day = {
     day,
-    takenAt: takenAt.getTime(),
-    utcOffset: -takenAt.getTimezoneOffset(),
+    takenAt,
+    utcOffset,
     stripe,
     photo: await photos.store(photoUri, day),
   };

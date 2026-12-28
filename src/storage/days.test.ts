@@ -4,8 +4,8 @@ import { test } from 'node:test';
 
 import type { RGB } from '../color/stripe.ts';
 import { dayKey } from '../dates.ts';
-import { clockTime, decodeStripe, encodeStripe } from './day.ts';
-import { getDay, getFirstDay, getYear, migrate, recordDay, type Database } from './days.ts';
+import { clockTime, decodeStripe, encodeStripe, momentOf } from './day.ts';
+import { getDay, getFirstDay, getYear, migrate, recordDay as record, type Database, type PhotoFiles } from './days.ts';
 import { getReminder, saveReminder } from './settings.ts';
 
 /** Node's own SQLite behind the same methods expo-sqlite has. */
@@ -34,6 +34,12 @@ function fakePhotos() {
     remove: (name: string) => void files.delete(name),
   };
 }
+
+const recordDay = (
+  db: Database,
+  photos: PhotoFiles,
+  { takenAt, ...photo }: { photoUri: string; stripe: RGB[]; takenAt: Date },
+) => record(db, photos, { ...photo, ...momentOf(takenAt) });
 
 const stripeOf = (color: RGB): RGB[] => Array.from({ length: 24 }, () => color);
 const BLUE = stripeOf([9, 150, 255]);

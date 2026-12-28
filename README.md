@@ -2,7 +2,7 @@
 
 Take one photo of the sky each day. Sky Strip turns it into a thin stripe of color and places it beside yesterday's. After a year you have a single picture you can print.
 
-Sky Strip is an Expo (React Native) app for Android and iPhone. It's in early development: you can take a daily photo, get a reminder and see your year, but there's no import, backup or export yet.
+Sky Strip is an Expo (React Native) app for Android and iPhone. It's in early development: you can take a daily photo, get a reminder, add older photos from your gallery and see your year, but there's no backup or export yet.
 
 ## How it works
 
@@ -29,16 +29,17 @@ Then scan the QR code with a phone that has Expo Go, or press `a` to open an And
 | `npm start` | Start the development server |
 | `npm run typecheck` | Check types |
 | `npm run lint` | Check code style |
-| `npm test` | Test the color, date, guide box, strip, animation, reminder and storage code |
+| `npm test` | Test the color, date, guide box, strip, animation, reminder, import and storage code |
 
 ## Project structure
 
 | Path | What's there |
 | --- | --- |
-| `src/app/` | The screens: strip, day, camera, reminder and export |
+| `src/app/` | The screens: strip, day, camera, reminder, import and export |
 | `src/components/` | Shared interface parts |
 | `src/camera/` | The guide box, and turning a photo into its stripe |
 | `src/color/` | Turns photo pixels into a stripe |
+| `src/import/` | Works out which day each gallery photo belongs to |
 | `src/reminder/` | The daily reminder |
 | `src/squeeze/` | The animation from photo to stripe |
 | `src/storage/` | Saves each day's colors, photo, date and time on the phone, and your settings |
@@ -72,7 +73,7 @@ If the box catches a roof, move it with `npm start -- --box left,top,width,heigh
 - [x] Strip screen: the year so far, tap a day to see its photo
 - [x] Squeeze animation
 - [x] Daily reminder
-- [ ] Import from the gallery
+- [x] Import from the gallery
 - [ ] Backup and restore
 - [ ] Export: wallpaper, square post and poster
 

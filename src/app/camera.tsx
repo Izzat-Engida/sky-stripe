@@ -18,12 +18,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GuideFrame } from '@/camera/guide-frame';
 import { GUIDE } from '@/camera/guide';
-import { processPhoto, type ProcessedPhoto } from '@/camera/process-photo';
+import { processShot, type ProcessedShot } from '@/camera/process-photo';
 import { CloseButton } from '@/components/close-button';
 import { StripeView } from '@/components/stripe-view';
 import { MONTHS, parseKey } from '@/dates';
 import { refreshReminders } from '@/reminder/schedule';
 import { useSqueeze } from '@/squeeze/squeeze';
+import { momentOf } from '@/storage/day';
 import { recordDay } from '@/storage/days';
 import { photos, photoUri } from '@/storage/photos';
 import { useYear } from '@/storage/use-year';
@@ -35,7 +36,7 @@ const HEADER = 64;
 const HINT = 56;
 const CONTROLS = 88;
 
-type Shot = ProcessedPhoto & { takenAt: Date };
+type Shot = ProcessedShot & { takenAt: Date };
 
 export default function CameraScreen() {
   const insets = useSafeAreaInsets();
@@ -78,7 +79,7 @@ export default function CameraScreen() {
     try {
       const takenAt = new Date();
       const picture = await camera.current.takePictureAsync();
-      setShot({ ...(await processPhoto(picture.uri, view)), takenAt });
+      setShot({ ...(await processShot(picture.uri, view)), takenAt });
       setReady(false);
     } catch (error) {
       console.error('Could not take the photo', error);
@@ -97,7 +98,11 @@ export default function CameraScreen() {
     setBusy(true);
     setProblem(null);
     try {
-      const { day, stripe } = await recordDay(db, photos, { photoUri: kept.uri, stripe: kept.stripe, takenAt: kept.takenAt });
+      const { day, stripe } = await recordDay(db, photos, {
+        photoUri: kept.uri,
+        stripe: kept.stripe,
+        ...momentOf(kept.takenAt),
+      });
       // Today's reminder isn't needed any more.
       void refreshReminders(db);
       squeeze({

@@ -1,17 +1,29 @@
 import type { RGB } from '../color/stripe.ts';
+import { dayKey } from '../dates.ts';
 
-/** One photographed day. Days without a photo have no record. */
-export type Day = {
+/** When a photo was taken. */
+export type Moment = {
   /** Calendar date where the photo was taken, like 2027-08-14. */
   day: string;
   takenAt: number; // milliseconds since 1970
   /** Minutes ahead of UTC when it was taken, so the time stays right after travel. */
   utcOffset: number;
+};
+
+/** One photographed day. Days without a photo have no record. */
+export type Day = Moment & {
   /** 24 colors, top to bottom, without any boost. */
   stripe: RGB[];
   /** File name only. The app's folder can move when it updates. */
   photo: string;
 };
+
+/** A moment on the phone's own clock. */
+export const momentOf = (date: Date): Moment => ({
+  day: dayKey(date),
+  takenAt: date.getTime(),
+  utcOffset: -date.getTimezoneOffset(),
+});
 
 const two = (n: number) => String(n).padStart(2, '0');
 
