@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+
+# Personal photos and generated reports stay on this machine
+tools/color-test/photos/*
+!tools/color-test/photos/.gitkeep
+tools/color-test/out/

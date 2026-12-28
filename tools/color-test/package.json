@@ -1,0 +1,15 @@
+{
+  "name": "sky-strip-color-test",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning color-test.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test ../../src/color/stripe.test.ts"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  }
+}
