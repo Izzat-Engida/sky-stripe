@@ -1,7 +1,8 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import type { RGB } from '../color/stripe.ts';
-import { dayKey, decodeStripe, encodeStripe, type Day } from './day.ts';
+import { dayKey } from '../dates.ts';
+import { decodeStripe, encodeStripe, type Day } from './day.ts';
 
 export type Database = Pick<SQLiteDatabase, 'execAsync' | 'runAsync' | 'getFirstAsync' | 'getAllAsync'>;
 
@@ -47,6 +48,12 @@ export async function migrate(db: Database): Promise<void> {
 export async function getDay(db: Database, day: string): Promise<Day | null> {
   const row = await db.getFirstAsync<Row>('SELECT * FROM days WHERE day = ?', day);
   return row ? toDay(row) : null;
+}
+
+/** The very first photographed day, or null before there is one. */
+export async function getFirstDay(db: Database): Promise<string | null> {
+  const row = await db.getFirstAsync<{ day: string }>('SELECT day FROM days ORDER BY day LIMIT 1');
+  return row?.day ?? null;
 }
 
 /** Every photographed day in a year, oldest first. */

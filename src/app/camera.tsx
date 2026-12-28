@@ -22,8 +22,7 @@ import { processPhoto } from '@/camera/process-photo';
 import type { RGB } from '@/color/stripe';
 import { CloseButton } from '@/components/close-button';
 import { StripeView } from '@/components/stripe-view';
-import { MONTHS } from '@/dates';
-import { dayKey } from '@/storage/day';
+import { dayKey, MONTHS } from '@/dates';
 import { recordDay } from '@/storage/days';
 import { photos, photoUri } from '@/storage/photos';
 import { useYear } from '@/storage/use-year';
@@ -64,7 +63,7 @@ export default function CameraScreen() {
     return () => listener.remove();
   }, [refreshPermission]);
 
-  const latest = useYear(today.getFullYear())?.at(-1);
+  const latest = useYear(today.getFullYear()).days?.at(-1);
   const replacing = latest?.day === dayKey(today);
 
   async function takePhoto() {

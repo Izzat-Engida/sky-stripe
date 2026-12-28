@@ -10,11 +10,13 @@ type Props = {
   icon: LucideIcon;
   /** A filled circle, for a screen's one main action. */
   filled?: boolean;
+  /** Runs just before the screen changes. */
+  onPress?: () => void;
 };
 
-export function IconLink({ href, label, icon: Icon, filled = false }: Props) {
+export function IconLink({ href, label, icon: Icon, filled = false, onPress }: Props) {
   return (
-    <Link href={href} asChild>
+    <Link href={href} onPress={onPress} asChild>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}

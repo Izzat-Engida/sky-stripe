@@ -3,8 +3,9 @@ import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 
 import type { RGB } from '../color/stripe.ts';
-import { clockTime, dayKey, decodeStripe, encodeStripe } from './day.ts';
-import { getDay, getYear, migrate, recordDay, type Database } from './days.ts';
+import { dayKey } from '../dates.ts';
+import { clockTime, decodeStripe, encodeStripe } from './day.ts';
+import { getDay, getFirstDay, getYear, migrate, recordDay, type Database } from './days.ts';
 
 /** Node's own SQLite behind the same methods expo-sqlite has. */
 async function openDatabase() {
@@ -90,6 +91,7 @@ test('a year holds only its own days, oldest first', async () => {
   for (const takenAt of [new Date(2027, 11, 31), new Date(2028, 0, 1), new Date(2027, 0, 1), new Date(2026, 11, 31)])
     await recordDay(db, photos, { photoUri: 'a', stripe: BLUE, takenAt });
   assert.deepEqual((await getYear(db, 2027)).map((d) => d.day), ['2027-01-01', '2027-12-31']);
+  assert.equal(await getFirstDay(db), '2026-12-31');
 });
 
 test('opening the app again keeps the saved days', async () => {

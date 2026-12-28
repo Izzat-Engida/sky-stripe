@@ -2,7 +2,7 @@
 
 Take one photo of the sky each day. Sky Strip turns it into a thin stripe of color and places it beside yesterday's. After a year you have a single picture you can print.
 
-Sky Strip is an Expo (React Native) app for Android and iPhone. It's in early development: you can take and keep a daily photo, but the strip doesn't show them yet.
+Sky Strip is an Expo (React Native) app for Android and iPhone. It's in early development: you can take a daily photo and see your year, but there's no reminder, import, backup or export yet.
 
 ## How it works
 
@@ -29,7 +29,7 @@ Then scan the QR code with a phone that has Expo Go, or press `a` to open an And
 | `npm start` | Start the development server |
 | `npm run typecheck` | Check types |
 | `npm run lint` | Check code style |
-| `npm test` | Test the color, guide box and storage code |
+| `npm test` | Test the color, date, guide box, strip and storage code |
 
 ## Project structure
 
@@ -40,6 +40,7 @@ Then scan the QR code with a phone that has Expo Go, or press `a` to open an And
 | `src/camera/` | The guide box, and turning a photo into its stripe |
 | `src/color/` | Turns photo pixels into a stripe |
 | `src/storage/` | Saves each day's colors, photo, date and time on the phone |
+| `src/strip/` | The year strip and the month of photos |
 | `src/theme.ts` | Colors, fonts and spacing |
 | `tools/color-test/` | Tries the color code on your own photos |
 
@@ -66,7 +67,7 @@ If the box catches a roof, move it with `npm start -- --box left,top,width,heigh
 - [x] App setup: screens, fonts and colors
 - [x] Storage: each day's colors, photo, date and time
 - [x] Camera: guide box, one button, one retake
-- [ ] Strip screen: the year so far, tap a day to see its photo
+- [x] Strip screen: the year so far, tap a day to see its photo
 - [ ] Squeeze animation
 - [ ] Daily reminder
 - [ ] Import from the gallery

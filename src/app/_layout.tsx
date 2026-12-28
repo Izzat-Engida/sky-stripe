@@ -37,6 +37,10 @@ export default function Layout() {
           name="camera"
           options={{ presentation: 'fullScreenModal', contentStyle: { backgroundColor: colors.darkroom } }}
         />
+        <Stack.Screen
+          name="day/[day]"
+          options={{ animation: 'fade', contentStyle: { backgroundColor: colors.darkroom } }}
+        />
         <Stack.Screen name="export" />
       </Stack>
     </SQLiteProvider>

@@ -15,11 +15,6 @@ export type Day = {
 
 const two = (n: number) => String(n).padStart(2, '0');
 
-/** The date on the phone's own calendar, not the UTC date. */
-export function dayKey(date: Date): string {
-  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
-}
-
 /** Time on the clock where the photo was taken, like 18:42. */
 export function clockTime({ takenAt, utcOffset }: Pick<Day, 'takenAt' | 'utcOffset'>): string {
   const local = new Date(takenAt + utcOffset * 60_000);
