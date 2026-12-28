@@ -8,6 +8,7 @@ import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { ReminderWatcher } from '@/reminder/reminder-watcher';
 import { SqueezeProvider } from '@/squeeze/squeeze';
 import { migrate } from '@/storage/days';
 import { colors } from '@/theme';
@@ -45,7 +46,9 @@ export default function Layout() {
             options={{ animation: 'fade', contentStyle: { backgroundColor: colors.darkroom } }}
           />
           <Stack.Screen name="export" />
+          <Stack.Screen name="reminder" />
         </Stack>
+        <ReminderWatcher />
       </SqueezeProvider>
     </SQLiteProvider>
   );

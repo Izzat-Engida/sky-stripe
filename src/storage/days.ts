@@ -43,6 +43,14 @@ export async function migrate(db: Database): Promise<void> {
       COMMIT;
     `);
   }
+  if (version < 2) {
+    await db.execAsync(`
+      BEGIN;
+      CREATE TABLE settings (name TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL) WITHOUT ROWID;
+      PRAGMA user_version = 2;
+      COMMIT;
+    `);
+  }
 }
 
 export async function getDay(db: Database, day: string): Promise<Day | null> {

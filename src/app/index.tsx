@@ -1,18 +1,20 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { Camera, ChevronLeft, ChevronRight, Share } from 'lucide-react-native';
+import { Bell, Camera, ChevronLeft, ChevronRight, Share } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from '@/components/icon-button';
 import { addMonths, compareMonths, MONTHS, parseKey, weekday, type Month } from '@/dates';
+import { timeText } from '@/reminder/plan';
+import { useReminder } from '@/reminder/use-reminder';
 import { clockTime } from '@/storage/day';
 import { photoUri } from '@/storage/photos';
 import { useYear } from '@/storage/use-year';
 import { MonthSheet } from '@/strip/month-sheet';
 import { YEAR_HEIGHT, YearStrip } from '@/strip/year-strip';
-import { colors, space, type } from '@/theme';
+import { colors, space, touch, type } from '@/theme';
 import { useToday } from '@/use-today';
 
 const NONE: never[] = [];
@@ -22,6 +24,7 @@ export default function StripScreen() {
   const { width } = useWindowDimensions();
   const router = useRouter();
   const today = useToday();
+  const { reminder, blocked } = useReminder();
   const thisMonth: Month = parseKey(today);
 
   // Null follows the calendar: this month, and its newest photo.
@@ -81,6 +84,22 @@ export default function StripScreen() {
           onSelect={setChosenDay}
           onTakePhoto={openCamera}
         />
+        {reminder ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push('/reminder')}
+            style={({ pressed }) => [styles.reminder, pressed && styles.pressed]}
+          >
+            <Bell size={18} strokeWidth={1.5} color={colors.inkSoft} />
+            <Text style={styles.hint}>
+              {blocked
+                ? 'Reminder is blocked by your phone'
+                : reminder.on
+                  ? `Reminder at ${timeText(reminder.minutes)}`
+                  : 'Remind me each day'}
+            </Text>
+          </Pressable>
+        ) : null}
       </ScrollView>
 
       <View style={styles.footer}>
@@ -129,6 +148,16 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   // Room above for the pencil circle, which reaches outside its photo.
   scrollContent: { paddingTop: space.sm, paddingBottom: space.md },
+  reminder: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.sm,
+    minHeight: touch,
+    marginTop: space.sm,
+    paddingHorizontal: space.md,
+  },
+  pressed: { opacity: 0.6 },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',

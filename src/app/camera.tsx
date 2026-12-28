@@ -21,12 +21,14 @@ import { GUIDE } from '@/camera/guide';
 import { processPhoto, type ProcessedPhoto } from '@/camera/process-photo';
 import { CloseButton } from '@/components/close-button';
 import { StripeView } from '@/components/stripe-view';
-import { dayKey, MONTHS } from '@/dates';
+import { MONTHS, parseKey } from '@/dates';
+import { refreshReminders } from '@/reminder/schedule';
 import { useSqueeze } from '@/squeeze/squeeze';
 import { recordDay } from '@/storage/days';
 import { photos, photoUri } from '@/storage/photos';
 import { useYear } from '@/storage/use-year';
 import { colors, space, touch, type } from '@/theme';
+import { useToday } from '@/use-today';
 
 /** Space for the header, hint and buttons around the camera view. */
 const HEADER = 64;
@@ -44,7 +46,8 @@ export default function CameraScreen() {
   const [permission, requestPermission, refreshPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
 
-  const [today] = useState(() => new Date());
+  const today = useToday();
+  const { year, month, date } = parseKey(today);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [shot, setShot] = useState<Shot | null>(null);
@@ -64,9 +67,9 @@ export default function CameraScreen() {
     return () => listener.remove();
   }, [refreshPermission]);
 
-  const { days } = useYear(today.getFullYear());
+  const { days } = useYear(year);
   const latest = days?.at(-1);
-  const replacing = latest?.day === dayKey(today);
+  const replacing = latest?.day === today;
 
   async function takePhoto() {
     if (!camera.current) return;
@@ -95,6 +98,8 @@ export default function CameraScreen() {
     setProblem(null);
     try {
       const { day, stripe } = await recordDay(db, photos, { photoUri: kept.uri, stripe: kept.stripe, takenAt: kept.takenAt });
+      // Today's reminder isn't needed any more.
+      void refreshReminders(db);
       squeeze({
         sky: kept.sky,
         from: {
@@ -126,7 +131,7 @@ export default function CameraScreen() {
       <StatusBar style="light" />
       <View style={styles.header}>
         <Text accessibilityRole="header" style={styles.heading}>
-          {MONTHS[today.getMonth()]} {today.getDate()}
+          {MONTHS[month]} {date}
         </Text>
         <CloseButton label="Close camera" color={colors.light} />
       </View>

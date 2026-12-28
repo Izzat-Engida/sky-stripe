@@ -6,6 +6,7 @@ import type { RGB } from '../color/stripe.ts';
 import { dayKey } from '../dates.ts';
 import { clockTime, decodeStripe, encodeStripe } from './day.ts';
 import { getDay, getFirstDay, getYear, migrate, recordDay, type Database } from './days.ts';
+import { getReminder, saveReminder } from './settings.ts';
 
 /** Node's own SQLite behind the same methods expo-sqlite has. */
 async function openDatabase() {
@@ -99,4 +100,23 @@ test('opening the app again keeps the saved days', async () => {
   await recordDay(db, fakePhotos(), { photoUri: 'a', stripe: BLUE, takenAt: new Date(2027, 0, 1) });
   await migrate(db);
   assert.equal((await getYear(db, 2027)).length, 1);
+});
+
+test('the reminder starts off, and a change is remembered', async () => {
+  const db = await openDatabase();
+  assert.deepEqual(await getReminder(db), { on: false, minutes: 18 * 60 });
+  await saveReminder(db, { on: true, minutes: 7 * 60 });
+  await saveReminder(db, { on: true, minutes: 17 * 60 + 45 });
+  await migrate(db);
+  assert.deepEqual(await getReminder(db), { on: true, minutes: 17 * 60 + 45 });
+});
+
+test('photos from before reminders existed survive the update', async () => {
+  const db = await openDatabase();
+  const saved = await recordDay(db, fakePhotos(), { photoUri: 'a', stripe: BLUE, takenAt: new Date(2026, 11, 28) });
+  // Put the database back to how version 1 left it.
+  await db.execAsync('DROP TABLE settings; PRAGMA user_version = 1');
+  await migrate(db);
+  assert.deepEqual(await getYear(db, 2026), [saved]);
+  assert.equal((await getReminder(db)).on, false);
 });
