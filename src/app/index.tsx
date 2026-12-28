@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Bell, Camera, ChevronLeft, ChevronRight, ImagePlus, Share } from 'lucide-react-native';
+import { Archive, Bell, Camera, ChevronLeft, ChevronRight, ImagePlus, Share } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -118,6 +118,14 @@ export default function StripScreen() {
         >
           <ImagePlus size={18} strokeWidth={1.5} color={colors.inkSoft} />
           <Text style={styles.hint}>Add photos from your gallery</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/backup')}
+          style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+        >
+          <Archive size={18} strokeWidth={1.5} color={colors.inkSoft} />
+          <Text style={styles.hint}>Back up or restore your strip</Text>
         </Pressable>
       </ScrollView>
 

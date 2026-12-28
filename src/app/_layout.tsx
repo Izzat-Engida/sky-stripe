@@ -45,6 +45,7 @@ export default function Layout() {
             name="day/[day]"
             options={{ animation: 'fade', contentStyle: { backgroundColor: colors.darkroom } }}
           />
+          <Stack.Screen name="backup" />
           <Stack.Screen name="export" />
           <Stack.Screen name="import" />
           <Stack.Screen name="reminder" />

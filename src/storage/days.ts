@@ -63,6 +63,11 @@ export async function getFirstDay(db: Database): Promise<string | null> {
   return row?.day ?? null;
 }
 
+/** Every photographed day there is, oldest first. */
+export async function getAllDays(db: Database): Promise<Day[]> {
+  return (await db.getAllAsync<Row>('SELECT * FROM days ORDER BY day')).map(toDay);
+}
+
 /** Every photographed day in a year, oldest first. */
 export async function getYear(db: Database, year: number): Promise<Day[]> {
   const rows = await db.getAllAsync<Row>(

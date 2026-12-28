@@ -4,9 +4,21 @@ import type { PhotoFiles } from './days.ts';
 
 const folder = new Directory(Paths.document, 'photos');
 
+export const photoFile = (name: string) => new File(folder, name);
+
 /** Full address of a saved photo, for showing it on screen. */
-export function photoUri(name: string): string {
-  return new File(folder, name).uri;
+export const photoUri = (name: string): string => photoFile(name).uri;
+
+/** Deletes a temporary copy. Never touches anything outside the app's cache. */
+export function discard(uri: string) {
+  if (!uri.startsWith(Paths.cache.uri)) return;
+  try {
+    const file = new File(uri);
+    if (file.exists) file.delete();
+  } catch (error) {
+    // The phone clears its cache by itself when it needs the space.
+    console.warn('Could not delete a temporary file', error);
+  }
 }
 
 export const photos: PhotoFiles = {

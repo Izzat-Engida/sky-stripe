@@ -1,21 +1,22 @@
-import { File, Paths } from 'expo-file-system';
 import { Image } from 'expo-image';
 import { launchImageLibraryAsync } from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { Check } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GuideFrame } from '@/camera/guide-frame';
 import { processPhoto } from '@/camera/process-photo';
+import { Button } from '@/components/button';
 import { CloseButton } from '@/components/close-button';
-import { MONTHS, parseKey } from '@/dates';
+import { dateText } from '@/dates';
 import { firstChoice, takenAt, toggle, type Pick } from '@/import/choose';
 import { refreshReminders } from '@/reminder/schedule';
 import { getDay, recordDay } from '@/storage/days';
-import { photos } from '@/storage/photos';
+import { discard, photos } from '@/storage/photos';
+import { count } from '@/text';
 import { colors, space, touch, type } from '@/theme';
 
 /** Each picked photo is copied at full size first, so a whole year at once could fill the phone. */
@@ -23,25 +24,6 @@ const LIMIT = 50;
 
 /** The same shape as the camera view, so the guide box sits in the same place. */
 const VIEW = { width: 3, height: 4 };
-
-const count = (n: number, thing: string) => `${n} ${thing}${n === 1 ? '' : 's'}`;
-
-function dateText(day: string) {
-  const { year, month, date } = parseKey(day);
-  return `${date} ${MONTHS[month].slice(0, 3)} ${year}`;
-}
-
-/** Deletes a temporary copy. Never touches anything outside the app's cache. */
-function discard(uri: string) {
-  if (!uri.startsWith(Paths.cache.uri)) return;
-  try {
-    const file = new File(uri);
-    if (file.exists) file.delete();
-  } catch (error) {
-    // The phone clears its cache by itself when it needs the space.
-    console.warn('Could not delete a temporary photo', error);
-  }
-}
 
 export default function ImportScreen() {
   const insets = useSafeAreaInsets();
@@ -225,26 +207,21 @@ export default function ImportScreen() {
           </Pressable>
         ) : null}
         {picks === null || picks.length > 0 ? (
-          <Pressable
-            accessibilityRole="button"
-            disabled={busy || (picks !== null && selected.length === 0)}
-            onPress={() => (picks === null ? choose() : add(selected))}
-            style={({ pressed }) => [
-              styles.button,
-              (pressed || opening || (picks !== null && selected.length === 0)) && styles.dim,
-            ]}
-          >
-            {busy ? <ActivityIndicator color="#fff" /> : null}
-            <Text accessibilityLiveRegion="polite" style={styles.buttonLabel}>
-              {adding !== null
+          <Button
+            label={
+              adding !== null
                 ? `Adding ${adding} of ${selected.length}`
                 : opening
                   ? 'Opening photos'
                   : picks === null
                     ? 'Choose photos'
-                    : `Add ${count(selected.length, 'day')}`}
-            </Text>
-          </Pressable>
+                    : `Add ${count(selected.length, 'day')}`
+            }
+            busy={busy}
+            disabled={picks !== null && selected.length === 0}
+            onPress={() => (picks === null ? choose() : add(selected))}
+            style={styles.button}
+          />
         ) : null}
       </View>
     </View>
@@ -293,18 +270,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
   },
   again: { minHeight: touch, justifyContent: 'center' },
-  button: {
-    flexGrow: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space.sm,
-    minHeight: 56,
-    maxWidth: 240,
-    paddingHorizontal: space.lg,
-    borderRadius: 4,
-    backgroundColor: colors.ink,
-  },
-  buttonLabel: { ...type.label, color: '#fff', fontVariant: ['tabular-nums'] },
-  dim: { opacity: 0.4 },
+  button: { flexGrow: 1, maxWidth: 240 },
 });

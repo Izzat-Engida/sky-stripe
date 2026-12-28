@@ -2,7 +2,7 @@
 
 Take one photo of the sky each day. Sky Strip turns it into a thin stripe of color and places it beside yesterday's. After a year you have a single picture you can print.
 
-Sky Strip is an Expo (React Native) app for Android and iPhone. It's in early development: you can take a daily photo, get a reminder, add older photos from your gallery and see your year, but there's no backup or export yet.
+Sky Strip is an Expo (React Native) app for Android and iPhone. It's in early development: you can take a daily photo, get a reminder, add older photos from your gallery, back up your strip and see your year, but there's no export yet.
 
 ## How it works
 
@@ -12,6 +12,7 @@ Sky Strip is an Expo (React Native) app for Android and iPhone. It's in early de
 
 - **Missed days** leave a thin gap. There are no streaks.
 - **Your photos stay on your phone.** There is no account.
+- **A backup is a normal ZIP file** with your photos and a `strip.json` list of colors, dates and times.
 
 ## Run the app
 
@@ -29,16 +30,17 @@ Then scan the QR code with a phone that has Expo Go, or press `a` to open an And
 | `npm start` | Start the development server |
 | `npm run typecheck` | Check types |
 | `npm run lint` | Check code style |
-| `npm test` | Test the color, date, guide box, strip, animation, reminder, import and storage code |
+| `npm test` | Test the color, date, guide box, strip, animation, reminder, import, backup and storage code |
 
 ## Project structure
 
 | Path | What's there |
 | --- | --- |
-| `src/app/` | The screens: strip, day, camera, reminder, import and export |
+| `src/app/` | The screens: strip, day, camera, reminder, import, backup and export |
 | `src/components/` | Shared interface parts |
 | `src/camera/` | The guide box, and turning a photo into its stripe |
 | `src/color/` | Turns photo pixels into a stripe |
+| `src/backup/` | Packs the strip into one ZIP file, and reads it back |
 | `src/import/` | Works out which day each gallery photo belongs to |
 | `src/reminder/` | The daily reminder |
 | `src/squeeze/` | The animation from photo to stripe |
@@ -74,7 +76,7 @@ If the box catches a roof, move it with `npm start -- --box left,top,width,heigh
 - [x] Squeeze animation
 - [x] Daily reminder
 - [x] Import from the gallery
-- [ ] Backup and restore
+- [x] Backup and restore
 - [ ] Export: wallpaper, square post and poster
 
 Later: a home screen widget, an Ethiopian calendar view, and strips from two cities side by side.

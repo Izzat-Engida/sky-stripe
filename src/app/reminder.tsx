@@ -2,10 +2,11 @@ import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/d
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/button';
 import { CloseButton } from '@/components/close-button';
 import { timeText } from '@/reminder/plan';
 import { useReminder } from '@/reminder/use-reminder';
-import { colors, space, touch, type } from '@/theme';
+import { colors, space, type } from '@/theme';
 
 export default function ReminderScreen() {
   const insets = useSafeAreaInsets();
@@ -77,15 +78,10 @@ export default function ReminderScreen() {
           {blocked ? (
             <View accessibilityLiveRegion="polite" style={styles.blocked}>
               <Text style={styles.hint}>Your phone is blocking notifications from Sky Strip.</Text>
-              <Pressable
-                accessibilityRole="button"
+              <Button
+                label={permission?.canAskAgain ? 'Allow notifications' : 'Open settings'}
                 onPress={() => run(permission?.canAskAgain ? ask() : Linking.openSettings())}
-                style={({ pressed }) => [styles.button, pressed && styles.pressed]}
-              >
-                <Text style={styles.buttonLabel}>
-                  {permission?.canAskAgain ? 'Allow notifications' : 'Open settings'}
-                </Text>
-              </Pressable>
+              />
             </View>
           ) : (
             <Text style={styles.hint}>
@@ -115,13 +111,5 @@ const styles = StyleSheet.create({
   time: { ...type.heading, color: colors.ink },
   hint: { ...type.body, color: colors.inkSoft, paddingTop: space.sm },
   blocked: { alignItems: 'flex-start', gap: space.md },
-  button: {
-    minHeight: touch,
-    paddingHorizontal: space.lg,
-    justifyContent: 'center',
-    borderRadius: 4,
-    backgroundColor: colors.ink,
-  },
-  buttonLabel: { ...type.label, color: '#fff' },
   pressed: { opacity: 0.6 },
 });

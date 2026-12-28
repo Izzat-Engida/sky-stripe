@@ -21,6 +21,12 @@ export function parseKey(key: string): Month & { date: number } {
   return { year, month: month - 1, date };
 }
 
+/** Like 14 Aug 2027. */
+export function dateText(key: string): string {
+  const { year, month, date } = parseKey(key);
+  return `${date} ${MONTHS[month].slice(0, 3)} ${year}`;
+}
+
 export function weekday(key: string): string {
   const { year, month, date } = parseKey(key);
   return WEEKDAYS[new Date(Date.UTC(year, month, date)).getUTCDay()];
