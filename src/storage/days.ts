@@ -1,0 +1,97 @@
+import type { SQLiteDatabase } from 'expo-sqlite';
+
+import type { RGB } from '../color/stripe.ts';
+import { dayKey, decodeStripe, encodeStripe, type Day } from './day.ts';
+
+export type Database = Pick<SQLiteDatabase, 'execAsync' | 'runAsync' | 'getFirstAsync' | 'getAllAsync'>;
+
+/** Where photo files live. The app uses `photos.ts`; tests use a stand-in. */
+export type PhotoFiles = {
+  /** Copies a photo into the app and returns its new file name. */
+  store(sourceUri: string, day: string): Promise<string>;
+  remove(name: string): void;
+};
+
+type Row = { day: string; taken_at: number; utc_offset: number; colors: string; photo: string };
+
+const toDay = (row: Row): Day => ({
+  day: row.day,
+  takenAt: row.taken_at,
+  utcOffset: row.utc_offset,
+  stripe: decodeStripe(row.colors),
+  photo: row.photo,
+});
+
+/** Brings the database up to date. Add new versions below; never edit an old one. */
+export async function migrate(db: Database): Promise<void> {
+  await db.execAsync('PRAGMA journal_mode = WAL');
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  const version = row?.user_version ?? 0;
+
+  if (version < 1) {
+    await db.execAsync(`
+      BEGIN;
+      CREATE TABLE days (
+        day TEXT PRIMARY KEY NOT NULL,
+        taken_at INTEGER NOT NULL,
+        utc_offset INTEGER NOT NULL,
+        colors TEXT NOT NULL CHECK (length(colors) = 144),
+        photo TEXT NOT NULL
+      ) WITHOUT ROWID;
+      PRAGMA user_version = 1;
+      COMMIT;
+    `);
+  }
+}
+
+export async function getDay(db: Database, day: string): Promise<Day | null> {
+  const row = await db.getFirstAsync<Row>('SELECT * FROM days WHERE day = ?', day);
+  return row ? toDay(row) : null;
+}
+
+/** Every photographed day in a year, oldest first. */
+export async function getYear(db: Database, year: number): Promise<Day[]> {
+  const rows = await db.getAllAsync<Row>(
+    'SELECT * FROM days WHERE day BETWEEN ? AND ? ORDER BY day',
+    `${year}-01-01`,
+    `${year}-12-31`,
+  );
+  return rows.map(toDay);
+}
+
+/**
+ * Saves a photo and its stripe, replacing any earlier photo from the same day.
+ * The old photo is deleted last, so a failure at any point never loses it.
+ */
+export async function recordDay(
+  db: Database,
+  photos: PhotoFiles,
+  { photoUri, stripe, takenAt }: { photoUri: string; stripe: RGB[]; takenAt: Date },
+): Promise<Day> {
+  const day = dayKey(takenAt);
+  const earlier = await getDay(db, day);
+  const record: Day = {
+    day,
+    takenAt: takenAt.getTime(),
+    utcOffset: -takenAt.getTimezoneOffset(),
+    stripe,
+    photo: await photos.store(photoUri, day),
+  };
+
+  try {
+    await db.runAsync(
+      'INSERT OR REPLACE INTO days (day, taken_at, utc_offset, colors, photo) VALUES (?, ?, ?, ?, ?)',
+      record.day,
+      record.takenAt,
+      record.utcOffset,
+      encodeStripe(stripe),
+      record.photo,
+    );
+  } catch (error) {
+    photos.remove(record.photo);
+    throw error;
+  }
+
+  if (earlier) photos.remove(earlier.photo);
+  return record;
+}

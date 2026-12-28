@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconLink } from '@/components/icon-link';
+import { useYear } from '@/storage/use-year';
 import { colors, space, type } from '@/theme';
 
 const MONTHS = [
@@ -14,7 +15,9 @@ const COLUMNS = 7;
 export default function StripScreen() {
   const insets = useSafeAreaInsets();
   const today = new Date();
-  const dayCount = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+  const year = today.getFullYear();
+  const days = useYear(year);
+  const dayCount = new Date(year, today.getMonth() + 1, 0).getDate();
   const weeks = Array.from({ length: Math.ceil(dayCount / COLUMNS) }, (_, row) =>
     Array.from({ length: COLUMNS }, (_, column) => row * COLUMNS + column + 1),
   );
@@ -49,8 +52,16 @@ export default function StripScreen() {
 
       <View style={styles.footer}>
         <View style={styles.footerText}>
-          <Text style={styles.label}>No photos yet</Text>
-          <Text style={styles.hint}>Your first sky starts the strip</Text>
+          {days === null ? null : days.length === 0 ? (
+            <>
+              <Text style={styles.label}>No photos yet</Text>
+              <Text style={styles.hint}>Your first sky starts the strip</Text>
+            </>
+          ) : (
+            <Text style={styles.label}>
+              {days.length} {days.length === 1 ? 'sky' : 'skies'} in {year}
+            </Text>
+          )}
         </View>
         <IconLink href="/camera" label="Take today's photo" icon={Camera} filled />
       </View>

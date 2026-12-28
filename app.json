@@ -8,7 +8,10 @@
     "scheme": "skystrip",
     "userInterfaceStyle": "light",
     "backgroundColor": "#f6f6f4",
-    "platforms": ["android", "ios"],
+    "platforms": [
+      "android",
+      "ios"
+    ],
     "ios": {
       "bundleIdentifier": "com.skystrip.app"
     },
@@ -28,7 +31,8 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,

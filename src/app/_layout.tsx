@@ -4,9 +4,11 @@ import { Newsreader_400Regular } from '@expo-google-fonts/newsreader/400Regular'
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { migrate } from '@/storage/days';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -27,7 +29,7 @@ export default function Layout() {
   if (!ready) return null;
 
   return (
-    <>
+    <SQLiteProvider databaseName="sky-strip.db" onInit={migrate}>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}>
         <Stack.Screen name="index" />
@@ -37,6 +39,6 @@ export default function Layout() {
         />
         <Stack.Screen name="export" />
       </Stack>
-    </>
+    </SQLiteProvider>
   );
 }

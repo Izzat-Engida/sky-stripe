@@ -29,7 +29,7 @@ Then scan the QR code with a phone that has Expo Go, or press `a` to open an And
 | `npm start` | Start the development server |
 | `npm run typecheck` | Check types |
 | `npm run lint` | Check code style |
-| `npm test` | Test the color code |
+| `npm test` | Test the color and storage code |
 
 ## Project structure
 
@@ -38,6 +38,7 @@ Then scan the QR code with a phone that has Expo Go, or press `a` to open an And
 | `src/app/` | The screens: strip, camera and export |
 | `src/components/` | Shared interface parts |
 | `src/color/` | Turns photo pixels into a stripe |
+| `src/storage/` | Saves each day's colors, photo, date and time on the phone |
 | `src/theme.ts` | Colors, fonts and spacing |
 | `tools/color-test/` | Tries the color code on your own photos |
 
@@ -62,7 +63,7 @@ If the box catches a roof, move it with `npm start -- --box left,top,width,heigh
 
 - [x] Color test script
 - [x] App setup: screens, fonts and colors
-- [ ] Storage: each day's colors, photo, date and time
+- [x] Storage: each day's colors, photo, date and time
 - [ ] Camera: guide box, one button, one retake
 - [ ] Strip screen: the year so far, tap a day to see its photo
 - [ ] Squeeze animation
