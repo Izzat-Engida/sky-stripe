@@ -39,6 +39,7 @@ Then scan the QR code with a phone that has Expo Go, or press `a` to open an And
 | `src/components/` | Shared interface parts |
 | `src/camera/` | The guide box, and turning a photo into its stripe |
 | `src/color/` | Turns photo pixels into a stripe |
+| `src/squeeze/` | The animation from photo to stripe |
 | `src/storage/` | Saves each day's colors, photo, date and time on the phone |
 | `src/strip/` | The year strip and the month of photos |
 | `src/theme.ts` | Colors, fonts and spacing |
@@ -68,7 +69,7 @@ If the box catches a roof, move it with `npm start -- --box left,top,width,heigh
 - [x] Storage: each day's colors, photo, date and time
 - [x] Camera: guide box, one button, one retake
 - [x] Strip screen: the year so far, tap a day to see its photo
-- [ ] Squeeze animation
+- [x] Squeeze animation
 - [ ] Daily reminder
 - [ ] Import from the gallery
 - [ ] Backup and restore

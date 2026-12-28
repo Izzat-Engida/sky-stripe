@@ -1,5 +1,4 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import * as Haptics from 'expo-haptics';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -18,11 +17,12 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GuideFrame } from '@/camera/guide-frame';
-import { processPhoto } from '@/camera/process-photo';
-import type { RGB } from '@/color/stripe';
+import { GUIDE } from '@/camera/guide';
+import { processPhoto, type ProcessedPhoto } from '@/camera/process-photo';
 import { CloseButton } from '@/components/close-button';
 import { StripeView } from '@/components/stripe-view';
 import { dayKey, MONTHS } from '@/dates';
+import { useSqueeze } from '@/squeeze/squeeze';
 import { recordDay } from '@/storage/days';
 import { photos, photoUri } from '@/storage/photos';
 import { useYear } from '@/storage/use-year';
@@ -33,13 +33,14 @@ const HEADER = 64;
 const HINT = 56;
 const CONTROLS = 88;
 
-type Shot = { uri: string; stripe: RGB[]; takenAt: Date };
+type Shot = ProcessedPhoto & { takenAt: Date };
 
 export default function CameraScreen() {
   const insets = useSafeAreaInsets();
   const screen = useWindowDimensions();
   const router = useRouter();
   const db = useSQLiteContext();
+  const squeeze = useSqueeze();
   const [permission, requestPermission, refreshPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
 
@@ -63,7 +64,8 @@ export default function CameraScreen() {
     return () => listener.remove();
   }, [refreshPermission]);
 
-  const latest = useYear(today.getFullYear()).days?.at(-1);
+  const { days } = useYear(today.getFullYear());
+  const latest = days?.at(-1);
   const replacing = latest?.day === dayKey(today);
 
   async function takePhoto() {
@@ -92,10 +94,20 @@ export default function CameraScreen() {
     setBusy(true);
     setProblem(null);
     try {
-      await recordDay(db, photos, { photoUri: kept.uri, stripe: kept.stripe, takenAt: kept.takenAt });
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      if (router.canGoBack()) router.back();
-      else router.replace('/');
+      const { day, stripe } = await recordDay(db, photos, { photoUri: kept.uri, stripe: kept.stripe, takenAt: kept.takenAt });
+      squeeze({
+        sky: kept.sky,
+        from: {
+          x: (screen.width - view.width) / 2 + GUIDE.left * view.width,
+          y: insets.top + HEADER + GUIDE.top * view.height,
+          width: GUIDE.width * view.width,
+          height: GUIDE.height * view.height,
+        },
+        day,
+        stripe,
+        days: days ?? [],
+        onCovered: () => (router.canGoBack() ? router.back() : router.replace('/')),
+      });
     } catch (error) {
       console.error('Could not save the photo', error);
       setProblem('Your photo wasn’t saved. Check that your phone has free space, then try again.');

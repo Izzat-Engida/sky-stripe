@@ -1,4 +1,4 @@
-import { AlphaType, Canvas, ColorType, FilterMode, Image, Skia } from '@shopify/react-native-skia';
+import { Canvas, FilterMode, Image } from '@shopify/react-native-skia';
 import { useMemo } from 'react';
 import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
@@ -6,10 +6,11 @@ import { daysBefore, daysInMonth, daysInYear, MONTHS, type Month } from '@/dates
 import type { Day } from '@/storage/day';
 import { colors } from '@/theme';
 
-import { monthAt, yearPixels } from './year-pixels';
+import { yearImage } from './images';
+import { monthAt } from './year-pixels';
 
-/** Pixel rows per day. Enough for a smooth blend at any screen size. */
-const ROWS = 192;
+/** Height below the status bar. */
+export const YEAR_HEIGHT = 72;
 
 type Props = {
   shown: Month;
@@ -24,14 +25,7 @@ type Props = {
 export function YearStrip({ shown, days, width, height, onMonth, onStep }: Props) {
   const { year, month } = shown;
 
-  const image = useMemo(() => {
-    const drawn = yearPixels(days, year, ROWS);
-    return Skia.Image.MakeImage(
-      { width: drawn.width, height: ROWS, colorType: ColorType.RGBA_8888, alphaType: AlphaType.Unpremul },
-      Skia.Data.fromBytes(drawn.pixels),
-      drawn.width * 4,
-    );
-  }, [days, year]);
+  const image = useMemo(() => yearImage(days, year), [days, year]);
 
   const choose = (event: GestureResponderEvent) => onMonth(monthAt(year, event.nativeEvent.pageX / width));
   const share = (count: number) => (count / daysInYear(year)) * width;

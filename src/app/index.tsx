@@ -1,18 +1,18 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { Camera, ChevronLeft, ChevronRight, Share, type LucideIcon } from 'lucide-react-native';
+import { Camera, ChevronLeft, ChevronRight, Share } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { IconLink } from '@/components/icon-link';
+import { IconButton } from '@/components/icon-button';
 import { addMonths, compareMonths, MONTHS, parseKey, weekday, type Month } from '@/dates';
 import { clockTime } from '@/storage/day';
 import { photoUri } from '@/storage/photos';
 import { useYear } from '@/storage/use-year';
 import { MonthSheet } from '@/strip/month-sheet';
-import { YearStrip } from '@/strip/year-strip';
-import { colors, space, touch, type } from '@/theme';
+import { YEAR_HEIGHT, YearStrip } from '@/strip/year-strip';
+import { colors, space, type } from '@/theme';
 import { useToday } from '@/use-today';
 
 const NONE: never[] = [];
@@ -44,9 +44,11 @@ export default function StripScreen() {
   const step = (by: 1 | -1) => {
     if (canStep(by)) showMonth(addMonths(shown, by));
   };
-  function showToday() {
+  function openCamera() {
+    // Come back to today's photo afterwards.
     setChosenMonth(null);
     setChosenDay(null);
+    router.push('/camera');
   }
 
   return (
@@ -55,7 +57,7 @@ export default function StripScreen() {
         shown={shown}
         days={days ?? NONE}
         width={width}
-        height={insets.top + 72}
+        height={insets.top + YEAR_HEIGHT}
         onMonth={(month) => showMonth({ year: shown.year, month })}
         onStep={step}
       />
@@ -65,9 +67,9 @@ export default function StripScreen() {
           {MONTHS[shown.month]}
           {shown.year === thisMonth.year ? null : <Text style={styles.year}> {shown.year}</Text>}
         </Text>
-        <StepButton label="Previous month" icon={ChevronLeft} enabled={canStep(-1)} onPress={() => step(-1)} />
-        <StepButton label="Next month" icon={ChevronRight} enabled={canStep(1)} onPress={() => step(1)} />
-        <IconLink href="/export" label="Export" icon={Share} />
+        <IconButton label="Previous month" icon={ChevronLeft} disabled={!canStep(-1)} onPress={() => step(-1)} />
+        <IconButton label="Next month" icon={ChevronRight} disabled={!canStep(1)} onPress={() => step(1)} />
+        <IconButton label="Export" icon={Share} onPress={() => router.push('/export')} />
       </View>
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} alwaysBounceVertical={false}>
@@ -77,10 +79,7 @@ export default function StripScreen() {
           today={today}
           selected={selected?.day ?? null}
           onSelect={setChosenDay}
-          onTakePhoto={() => {
-            showToday();
-            router.push('/camera');
-          }}
+          onTakePhoto={openCamera}
         />
       </ScrollView>
 
@@ -110,34 +109,9 @@ export default function StripScreen() {
             )}
           </View>
         )}
-        <IconLink href="/camera" label="Take today's photo" icon={Camera} filled onPress={showToday} />
+        <IconButton label="Take today’s photo" icon={Camera} filled onPress={openCamera} />
       </View>
     </View>
-  );
-}
-
-function StepButton({
-  label,
-  icon: Icon,
-  enabled,
-  onPress,
-}: {
-  label: string;
-  icon: LucideIcon;
-  enabled: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled: !enabled }}
-      disabled={!enabled}
-      onPress={onPress}
-      style={[styles.step, !enabled && styles.stepOff]}
-    >
-      <Icon size={24} strokeWidth={1.5} color={colors.ink} />
-    </Pressable>
   );
 }
 
@@ -152,8 +126,6 @@ const styles = StyleSheet.create({
   },
   title: { ...type.title, flex: 1, color: colors.ink },
   year: { ...type.body, letterSpacing: 0, color: colors.inkSoft },
-  step: { width: touch, height: touch, alignItems: 'center', justifyContent: 'center' },
-  stepOff: { opacity: 0.25 },
   scroll: { flex: 1 },
   // Room above for the pencil circle, which reaches outside its photo.
   scrollContent: { paddingTop: space.sm, paddingBottom: space.md },
