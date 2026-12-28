@@ -17,7 +17,7 @@ import {
 } from '@/backup/backup';
 import { NewerBackupError, type SavedDay } from '@/backup/format';
 import { Button } from '@/components/button';
-import { CloseButton } from '@/components/close-button';
+import { ScreenTitle } from '@/components/screen-title';
 import { dateText, dayKey } from '@/dates';
 import { refreshReminders } from '@/reminder/schedule';
 import type { Day } from '@/storage/day';
@@ -141,12 +141,7 @@ export default function BackupScreen() {
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
-      <View style={styles.header}>
-        <Text accessibilityRole="header" style={styles.title}>
-          Backup
-        </Text>
-        <CloseButton label="Close" />
-      </View>
+      <ScreenTitle>Backup</ScreenTitle>
 
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + space.lg }]}>
         <View style={styles.part}>
@@ -231,15 +226,6 @@ export default function BackupScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingLeft: space.md,
-    paddingRight: space.xs,
-    paddingVertical: space.sm,
-  },
-  title: { ...type.title, color: colors.ink },
   body: { paddingHorizontal: space.md, gap: 40 },
   part: { gap: 12 },
   heading: { ...type.heading, color: colors.ink },

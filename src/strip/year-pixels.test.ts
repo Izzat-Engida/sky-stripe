@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { RGB } from '../color/stripe.ts';
-import { monthAt, yearPixels } from './year-pixels.ts';
+import { monthAt, spanPixels, yearPixels } from './year-pixels.ts';
 
 const stripe = Array.from({ length: 24 }, (_, i): RGB => [i * 10, 100, 200]);
 
@@ -33,4 +33,11 @@ test('a point on the strip finds its month', () => {
   assert.equal(monthAt(2027, 31.1 / 365), 1);
   assert.equal(monthAt(2027, 1), 11);
   assert.equal(monthAt(2027, -0.2), 0);
+});
+
+test('a print runs from the first photo to the last, gaps included', () => {
+  const stripe = Array.from({ length: 24 }, (): [number, number, number] => [10, 20, 30]);
+  const { pixels, width } = spanPixels([{ day: '2027-03-01', stripe }, { day: '2027-03-04', stripe }], 1);
+  assert.equal(width, 4);
+  assert.deepEqual([0, 1, 2, 3].map((x) => pixels[x * 4 + 3]), [255, 0, 0, 255]);
 });

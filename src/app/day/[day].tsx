@@ -10,7 +10,7 @@ import { MONTHS, parseKey, weekday } from '@/dates';
 import { clockTime } from '@/storage/day';
 import { photoUri } from '@/storage/photos';
 import { useYear } from '@/storage/use-year';
-import { colors, space, type } from '@/theme';
+import { colors, headingScale, space, type } from '@/theme';
 
 const STRIPE = 28;
 const GAP = 2;
@@ -28,7 +28,7 @@ export default function DayScreen() {
     <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <StatusBar style="light" />
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={styles.heading}>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={headingScale} style={styles.heading}>
           {MONTHS[month]} {date}
         </Text>
         <CloseButton label="Close photo" color={colors.light} />
@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 64,
+    minHeight: 64,
     paddingLeft: space.md,
     paddingRight: space.xs,
   },

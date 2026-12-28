@@ -14,7 +14,7 @@ type Props = {
 };
 
 export function Button({ label, onPress, quiet = false, busy = false, disabled = false, style }: Props) {
-  const color = quiet ? colors.ink : '#fff';
+  const color = quiet ? colors.ink : colors.white;
   return (
     <Pressable
       accessibilityRole="button"
@@ -38,6 +38,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space.sm,
     minHeight: 56,
+    paddingVertical: space.sm,
     paddingHorizontal: space.lg,
     borderRadius: 4,
     borderWidth: 1,
@@ -45,6 +46,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.ink,
   },
   quiet: { backgroundColor: 'transparent' },
-  label: { ...type.label, fontVariant: ['tabular-nums'] },
+  label: { ...type.label, flexShrink: 1, textAlign: 'center', fontVariant: ['tabular-nums'] },
   dim: { opacity: 0.4 },
 });

@@ -10,14 +10,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GuideFrame } from '@/camera/guide-frame';
 import { processPhoto } from '@/camera/process-photo';
 import { Button } from '@/components/button';
-import { CloseButton } from '@/components/close-button';
+import { ScreenTitle } from '@/components/screen-title';
 import { dateText } from '@/dates';
 import { firstChoice, takenAt, toggle, type Pick } from '@/import/choose';
 import { refreshReminders } from '@/reminder/schedule';
 import { getDay, recordDay } from '@/storage/days';
 import { discard, photos } from '@/storage/photos';
 import { count } from '@/text';
-import { colors, space, touch, type } from '@/theme';
+import { colors, pressed, space, touch, type } from '@/theme';
 
 /** Each picked photo is copied at full size first, so a whole year at once could fill the phone. */
 const LIMIT = 50;
@@ -130,19 +130,9 @@ export default function ImportScreen() {
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom + space.md }]}>
-      <View style={styles.header}>
-        <Text accessibilityRole="header" style={styles.title}>
-          Add photos
-        </Text>
-        <CloseButton label="Close" />
-      </View>
+      <ScreenTitle>Add photos</ScreenTitle>
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>
-        {problem ? (
-          <Text accessibilityLiveRegion="polite" style={styles.label}>
-            {problem}
-          </Text>
-        ) : null}
         {picks === null ? (
           <Text style={styles.hint}>
             Choose sky photos you’ve already taken, up to {LIMIT} at a time. Each one fills in the day it was taken.
@@ -179,7 +169,7 @@ export default function ImportScreen() {
                     accessibilityLabel={[dateText(pick.day), note].filter(Boolean).join(', ')}
                     disabled={busy}
                     onPress={() => setChosen(toggle(picks, chosen, pick.uri))}
-                    style={styles.pick}
+                    style={({ pressed: down }) => [styles.pick, down && pressed]}
                   >
                     <View style={!on && styles.out}>
                       <Image source={pick.uri} recyclingKey={pick.uri} style={styles.photo} />
@@ -187,7 +177,7 @@ export default function ImportScreen() {
                     </View>
                     {on ? (
                       <View style={styles.check}>
-                        <Check size={16} strokeWidth={2} color="#fff" />
+                        <Check size={16} strokeWidth={2} color={colors.white} />
                       </View>
                     ) : null}
                     <Text style={styles.date}>{dateText(pick.day)}</Text>
@@ -200,9 +190,14 @@ export default function ImportScreen() {
         )}
       </ScrollView>
 
+      {problem ? (
+        <Text accessibilityLiveRegion="polite" style={[styles.label, styles.problem]}>
+          {problem}
+        </Text>
+      ) : null}
       <View style={styles.footer}>
         {picks !== null ? (
-          <Pressable accessibilityRole="button" disabled={busy} onPress={choose} style={styles.again}>
+          <Pressable accessibilityRole="button" disabled={busy} onPress={choose} style={({ pressed: down }) => [styles.again, down && pressed]}>
             <Text style={[styles.label, busy && styles.out]}>Choose again</Text>
           </Pressable>
         ) : null}
@@ -230,15 +225,6 @@ export default function ImportScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingLeft: space.md,
-    paddingRight: space.xs,
-    paddingVertical: space.sm,
-  },
-  title: { ...type.title, color: colors.ink },
   scroll: { flex: 1 },
   body: { paddingHorizontal: space.md, paddingBottom: space.md, gap: space.sm },
   label: { ...type.label, color: colors.ink },
@@ -261,11 +247,13 @@ const styles = StyleSheet.create({
   date: { ...type.body, fontSize: 13, lineHeight: 18, paddingTop: space.xs, color: colors.ink },
   note: { ...type.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft },
 
+  problem: { paddingTop: space.sm, paddingHorizontal: space.md },
   footer: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: space.md,
+    columnGap: space.md,
     paddingTop: space.sm,
     paddingHorizontal: space.md,
   },

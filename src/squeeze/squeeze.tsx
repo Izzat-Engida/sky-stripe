@@ -85,7 +85,7 @@ function Squeeze({ scene, onEnd }: { scene: Scene; onEnd: () => void }) {
     const earlier = scene.days.filter(({ day }) => day < scene.day);
     const fit: Layout = {
       from: scene.from,
-      to: { x: (place / total) * screen.width, y: 0, width: screen.width / total, height: insets.top + YEAR_HEIGHT },
+      to: { x: (place / total) * screen.width, y: insets.top, width: screen.width / total, height: YEAR_HEIGHT },
       hasEarlier: earlier.length > 0,
     };
     return {
@@ -152,7 +152,7 @@ function Squeeze({ scene, onEnd }: { scene: Scene; onEnd: () => void }) {
     >
       <Canvas style={styles.canvas}>
         {/* The year strip looks empty until its stripes land on it. */}
-        <Rect x={0} y={0} width={screen.width} height={layout.to.height} color={colors.empty} opacity={waiting} />
+        <Rect x={0} y={layout.to.y} width={screen.width} height={layout.to.height} color={colors.empty} opacity={waiting} />
         <Rect x={0} y={0} width={screen.width} height={screen.height * 2} color={colors.darkroom} opacity={dark} />
         <Group transform={earlier} opacity={earlierOpacity}>
           <Image image={year} x={0} y={0} width={dayCount} height={1} fit="fill" sampling={CRISP} />

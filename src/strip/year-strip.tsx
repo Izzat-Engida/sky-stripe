@@ -9,7 +9,7 @@ import { colors } from '@/theme';
 import { yearImage } from './images';
 import { monthAt } from './year-pixels';
 
-/** Height below the status bar. */
+/** It starts below the status bar, so the clock stays readable. */
 export const YEAR_HEIGHT = 72;
 
 type Props = {

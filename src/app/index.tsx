@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Archive, Bell, Camera, ChevronLeft, ChevronRight, ImagePlus, Share } from 'lucide-react-native';
+import { Archive, Bell, Camera, ChevronLeft, ChevronRight, ImagePlus, Share, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,7 +14,7 @@ import { photoUri } from '@/storage/photos';
 import { useYear } from '@/storage/use-year';
 import { MonthSheet } from '@/strip/month-sheet';
 import { YEAR_HEIGHT, YearStrip } from '@/strip/year-strip';
-import { colors, space, touch, type } from '@/theme';
+import { colors, headingScale, pressed, space, touch, type } from '@/theme';
 import { useToday } from '@/use-today';
 
 const NONE: never[] = [];
@@ -65,25 +65,40 @@ export default function StripScreen() {
     router.push('/camera');
   }
 
+  // Blank for a moment while the setting loads.
+  const reminderText = !reminder
+    ? { short: '', full: 'Reminder' }
+    : blocked
+      ? { short: 'Blocked', full: 'Reminder, blocked by your phone' }
+      : reminder.on
+        ? { short: timeText(reminder.minutes), full: `Reminder at ${timeText(reminder.minutes)}` }
+        : { short: 'Remind me', full: 'Remind me each day' };
+
   return (
-    <View style={[styles.screen, { paddingBottom: insets.bottom + space.md }]}>
+    <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom + space.md }]}>
       <YearStrip
         shown={shown}
         days={days ?? NONE}
         width={width}
-        height={insets.top + YEAR_HEIGHT}
+        height={YEAR_HEIGHT}
         onMonth={(month) => showMonth({ year: shown.year, month })}
         onStep={step}
       />
 
       <View style={styles.header}>
-        <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>
+        <Text
+          accessibilityRole="header"
+          adjustsFontSizeToFit
+          maxFontSizeMultiplier={headingScale}
+          numberOfLines={1}
+          style={styles.title}
+        >
           {MONTHS[shown.month]}
           {shown.year === thisMonth.year ? null : <Text style={styles.year}> {shown.year}</Text>}
         </Text>
         <IconButton label="Previous month" icon={ChevronLeft} disabled={!canStep(-1)} onPress={() => step(-1)} />
         <IconButton label="Next month" icon={ChevronRight} disabled={!canStep(1)} onPress={() => step(1)} />
-        <IconButton label="Export" icon={Share} onPress={() => router.push('/export')} />
+        <IconButton label="Export" icon={Share} onPress={() => router.push({ pathname: '/export', params: { year: shown.year } })} />
       </View>
 
       <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} alwaysBounceVertical={false}>
@@ -95,38 +110,26 @@ export default function StripScreen() {
           onSelect={setChosenDay}
           onTakePhoto={openCamera}
         />
-        {reminder ? (
-          <Pressable
-            accessibilityRole="button"
+        <View style={styles.links}>
+          <SheetLink
+            icon={Bell}
+            text={reminderText.short}
+            label={reminderText.full}
             onPress={() => router.push('/reminder')}
-            style={({ pressed }) => [styles.link, pressed && styles.pressed]}
-          >
-            <Bell size={18} strokeWidth={1.5} color={colors.inkSoft} />
-            <Text style={styles.hint}>
-              {blocked
-                ? 'Reminder is blocked by your phone'
-                : reminder.on
-                  ? `Reminder at ${timeText(reminder.minutes)}`
-                  : 'Remind me each day'}
-            </Text>
-          </Pressable>
-        ) : null}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push('/import')}
-          style={({ pressed }) => [styles.link, pressed && styles.pressed]}
-        >
-          <ImagePlus size={18} strokeWidth={1.5} color={colors.inkSoft} />
-          <Text style={styles.hint}>Add photos from your gallery</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push('/backup')}
-          style={({ pressed }) => [styles.link, pressed && styles.pressed]}
-        >
-          <Archive size={18} strokeWidth={1.5} color={colors.inkSoft} />
-          <Text style={styles.hint}>Back up or restore your strip</Text>
-        </Pressable>
+          />
+          <SheetLink
+            icon={ImagePlus}
+            text="Add photos"
+            label="Add photos from your gallery"
+            onPress={() => router.push('/import')}
+          />
+          <SheetLink
+            icon={Archive}
+            text="Back up"
+            label="Back up or restore your strip"
+            onPress={() => router.push('/backup')}
+          />
+        </View>
       </ScrollView>
 
       <View style={styles.footer}>
@@ -135,7 +138,7 @@ export default function StripScreen() {
             accessibilityRole="button"
             accessibilityHint="Opens the photo"
             onPress={() => router.push({ pathname: '/day/[day]', params: { day: selected.day } })}
-            style={styles.chosen}
+            style={({ pressed: down }) => [styles.chosen, down && pressed]}
           >
             <Image source={photoUri(selected.photo)} style={styles.thumb} />
             <View style={styles.chosenText}>
@@ -161,6 +164,22 @@ export default function StripScreen() {
   );
 }
 
+type LinkProps = { icon: LucideIcon; text: string; label: string; onPress: () => void };
+
+function SheetLink({ icon: Icon, text, label, onPress }: LinkProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed: down }) => [styles.link, down && pressed]}
+    >
+      <Icon size={20} strokeWidth={1.5} color={colors.inkSoft} />
+      <Text style={styles.hint}>{text}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   header: {
@@ -175,15 +194,8 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   // Room above for the pencil circle, which reaches outside its photo.
   scrollContent: { paddingTop: space.sm, paddingBottom: space.md },
-  link: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    minHeight: touch,
-    paddingHorizontal: space.md,
-  },
-  pressed: { opacity: 0.6 },
+  links: { flexDirection: 'row', gap: space.sm, paddingTop: space.sm, paddingHorizontal: space.md },
+  link: { flex: 1, minHeight: touch, justifyContent: 'center', gap: space.xs, paddingVertical: space.sm },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,6 +1,8 @@
 import type { RGB } from '../color/stripe.ts';
 import { daysBefore, daysInYear, parseKey } from '../dates.ts';
 
+export type StripeDay = { day: string; stripe: RGB[] };
+
 export type Pixels = { pixels: Uint8Array; width: number; height: number };
 
 /** Draws a stripe into one column, blending its colors top to bottom. */
@@ -28,13 +30,23 @@ export function stripePixels(stripe: RGB[], height: number): Pixels {
  * Draws a year as RGBA pixels, one column per day.
  * Days without a photo stay transparent, which leaves the gap.
  */
-export function yearPixels(days: { day: string; stripe: RGB[] }[], year: number, height: number): Pixels {
-  const width = daysInYear(year);
+export const yearPixels = (days: StripeDay[], year: number, height: number): Pixels =>
+  drawDays(days, 0, daysInYear(year), height);
+
+/** The same, but only from the first photo to the last. Expects days of one year, oldest first. */
+export function spanPixels(days: StripeDay[], height: number): Pixels {
+  const first = columnOf(days[0].day);
+  return drawDays(days, first, columnOf(days[days.length - 1].day) - first + 1, height);
+}
+
+function columnOf(day: string): number {
+  const { year, month, date } = parseKey(day);
+  return daysBefore(year, month, date);
+}
+
+function drawDays(days: StripeDay[], start: number, width: number, height: number): Pixels {
   const drawing = { pixels: new Uint8Array(width * height * 4), width, height };
-  for (const { day, stripe } of days) {
-    const { month, date } = parseKey(day);
-    drawColumn(drawing, daysBefore(year, month, date), stripe);
-  }
+  for (const { day, stripe } of days) drawColumn(drawing, columnOf(day) - start, stripe);
   return drawing;
 }
 

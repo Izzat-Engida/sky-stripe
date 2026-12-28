@@ -1,12 +1,13 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
-import { CloseButton } from '@/components/close-button';
+import { ScreenTitle } from '@/components/screen-title';
+import { Toggle } from '@/components/toggle';
 import { timeText } from '@/reminder/plan';
 import { useReminder } from '@/reminder/use-reminder';
-import { colors, space, type } from '@/theme';
+import { colors, pressed, space, type } from '@/theme';
 
 export default function ReminderScreen() {
   const insets = useSafeAreaInsets();
@@ -29,26 +30,11 @@ export default function ReminderScreen() {
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
-      <View style={styles.header}>
-        <Text accessibilityRole="header" style={styles.title}>
-          Reminder
-        </Text>
-        <CloseButton label="Close" />
-      </View>
+      <ScreenTitle>Reminder</ScreenTitle>
 
       {reminder ? (
         <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + space.md }]}>
-          <View style={styles.row}>
-            <Text style={styles.label}>Remind me each day</Text>
-            <Switch
-              accessibilityLabel="Remind me each day"
-              value={reminder.on}
-              onValueChange={(on) => run(turn(on))}
-              trackColor={{ false: colors.empty, true: colors.ink }}
-              ios_backgroundColor={colors.empty}
-              thumbColor="#fff"
-            />
-          </View>
+          <Toggle label="Remind me each day" value={reminder.on} onChange={(on) => run(turn(on))} />
 
           {reminder.on ? (
             Platform.OS === 'ios' ? (
@@ -67,7 +53,7 @@ export default function ReminderScreen() {
                 onPress={() =>
                   DateTimePickerAndroid.open({ mode: 'time', is24Hour: true, value: time, onValueChange: setTime })
                 }
-                style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+                style={({ pressed: down }) => [styles.row, down && pressed]}
               >
                 <Text style={styles.label}>Time</Text>
                 <Text style={styles.time}>{timeText(reminder.minutes)}</Text>
@@ -96,20 +82,10 @@ export default function ReminderScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingLeft: space.md,
-    paddingRight: space.xs,
-    paddingVertical: space.sm,
-  },
-  title: { ...type.title, color: colors.ink },
   body: { paddingHorizontal: space.md },
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   label: { ...type.label, flexShrink: 1, color: colors.ink },
   time: { ...type.heading, color: colors.ink },
   hint: { ...type.body, color: colors.inkSoft, paddingTop: space.sm },
   blocked: { alignItems: 'flex-start', gap: space.md },
-  pressed: { opacity: 0.6 },
 });

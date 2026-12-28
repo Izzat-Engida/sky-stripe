@@ -2,13 +2,14 @@
 
 Take one photo of the sky each day. Sky Strip turns it into a thin stripe of color and places it beside yesterday's. After a year you have a single picture you can print.
 
-Sky Strip is an Expo (React Native) app for Android and iPhone. It's in early development: you can take a daily photo, get a reminder, add older photos from your gallery, back up your strip and see your year, but there's no export yet.
+Sky Strip is an Expo (React Native) app for Android and iPhone.
 
 ## How it works
 
 1. A reminder arrives at a time you choose.
 2. The camera opens with a guide box, to keep roofs and wires out.
 3. The sky inside the box becomes a column of 24 colors, top to bottom, and joins the strip.
+4. Save the strip as an A3 poster, a wallpaper for your phone or a square post.
 
 - **Missed days** leave a thin gap. There are no streaks.
 - **Your photos stay on your phone.** There is no account.
@@ -30,7 +31,7 @@ Then scan the QR code with a phone that has Expo Go, or press `a` to open an And
 | `npm start` | Start the development server |
 | `npm run typecheck` | Check types |
 | `npm run lint` | Check code style |
-| `npm test` | Test the color, date, guide box, strip, animation, reminder, import, backup and storage code |
+| `npm test` | Test the color, date, guide box, strip, animation, reminder, import, backup, export and storage code |
 
 ## Project structure
 
@@ -41,6 +42,7 @@ Then scan the QR code with a phone that has Expo Go, or press `a` to open an And
 | `src/camera/` | The guide box, and turning a photo into its stripe |
 | `src/color/` | Turns photo pixels into a stripe |
 | `src/backup/` | Packs the strip into one ZIP file, and reads it back |
+| `src/export/` | Draws the poster, wallpaper and square post |
 | `src/import/` | Works out which day each gallery photo belongs to |
 | `src/reminder/` | The daily reminder |
 | `src/squeeze/` | The animation from photo to stripe |
@@ -65,18 +67,3 @@ Phone cameras correct color automatically, so different skies can come out looki
 3. Open `tools/color-test/out/report.png`. It shows each photo with its guide box, then the strip at three boost levels.
 
 If the box catches a roof, move it with `npm start -- --box left,top,width,height`, in percent of the photo.
-
-## Roadmap
-
-- [x] Color test script
-- [x] App setup: screens, fonts and colors
-- [x] Storage: each day's colors, photo, date and time
-- [x] Camera: guide box, one button, one retake
-- [x] Strip screen: the year so far, tap a day to see its photo
-- [x] Squeeze animation
-- [x] Daily reminder
-- [x] Import from the gallery
-- [x] Backup and restore
-- [ ] Export: wallpaper, square post and poster
-
-Later: a home screen widget, an Ethiopian calendar view, and strips from two cities side by side.

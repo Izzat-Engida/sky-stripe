@@ -28,12 +28,11 @@ import { momentOf } from '@/storage/day';
 import { recordDay } from '@/storage/days';
 import { photos, photoUri } from '@/storage/photos';
 import { useYear } from '@/storage/use-year';
-import { colors, space, touch, type } from '@/theme';
+import { colors, headingScale, pressed, space, touch, type } from '@/theme';
 import { useToday } from '@/use-today';
 
-/** Space for the header, hint and buttons around the camera view. */
+/** Space for the header and buttons around the camera view. */
 const HEADER = 64;
-const HINT = 56;
 const CONTROLS = 88;
 
 type Shot = ProcessedShot & { takenAt: Date };
@@ -55,8 +54,10 @@ export default function CameraScreen() {
   const [retaken, setRetaken] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
+  // Two lines of text, which grow with the phone's text size.
+  const hintHeight = space.md + 2 * type.body.lineHeight * screen.fontScale;
   // 3:4, the same shape as the photo, and narrower than the screen on short phones.
-  const room = screen.height - insets.top - insets.bottom - space.md - HEADER - HINT - CONTROLS;
+  const room = screen.height - insets.top - insets.bottom - space.md - HEADER - hintHeight - CONTROLS;
   const width = Math.min(screen.width, room * 0.75);
   const view = { width, height: width / 0.75 };
 
@@ -135,7 +136,7 @@ export default function CameraScreen() {
     <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom + space.md }]}>
       <StatusBar style="light" />
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={styles.heading}>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={headingScale} style={styles.heading}>
           {MONTHS[month]} {date}
         </Text>
         <CloseButton label="Close camera" color={colors.light} />
@@ -148,7 +149,7 @@ export default function CameraScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={permission.canAskAgain ? requestPermission : () => Linking.openSettings()}
-            style={styles.askButton}
+            style={({ pressed: down }) => [styles.askButton, down && pressed]}
           >
             <Text style={styles.askButtonText}>{permission.canAskAgain ? 'Allow camera' : 'Open settings'}</Text>
           </Pressable>
@@ -173,14 +174,14 @@ export default function CameraScreen() {
             {shot ? <StripeView stripe={shot.stripe} style={styles.stripe} /> : null}
           </View>
 
-          <Text accessibilityLiveRegion="polite" style={[styles.message, styles.hint]}>
+          <Text accessibilityLiveRegion="polite" style={[styles.message, styles.hint, { minHeight: hintHeight }]}>
             {problem ?? hint}
           </Text>
 
           <View style={styles.controls}>
             <View style={styles.side}>
               {shot && !retaken ? (
-                <Pressable accessibilityRole="button" disabled={busy} onPress={retake} style={styles.textButton}>
+                <Pressable accessibilityRole="button" disabled={busy} onPress={retake} style={({ pressed: down }) => [styles.textButton, down && pressed]}>
                   <Text style={styles.textButtonLabel}>Retake</Text>
                 </Pressable>
               ) : !shot && latest ? (
@@ -236,7 +237,7 @@ const styles = StyleSheet.create({
 
   view: { alignSelf: 'center', overflow: 'hidden' },
   stripe: { position: 'absolute', right: 0, top: 0, bottom: 0, width: 28 },
-  hint: { paddingHorizontal: space.md, paddingTop: space.md, minHeight: HINT },
+  hint: { paddingHorizontal: space.md, paddingTop: space.md },
 
   controls: { marginTop: 'auto', flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md },
   side: { flex: 1, alignItems: 'flex-start' },

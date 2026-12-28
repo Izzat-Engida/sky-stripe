@@ -51,6 +51,14 @@
           "microphonePermission": false
         }
       ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Sky Strip adds the sky photos you choose to your strip.",
+          "savePhotosPermission": "Sky Strip saves your prints to your photos.",
+          "granularPermissions": []
+        }
+      ],
       "@react-native-community/datetimepicker",
       [
         "expo-notifications",

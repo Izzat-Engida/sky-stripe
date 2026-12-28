@@ -2,10 +2,12 @@
 
 export const colors = {
   paper: '#f6f6f4',
+  white: '#fff', // print paper, and text on ink
   empty: '#e4e5e3', // a day without a photo
+  control: '#85877f', // the edge of a control that's off; 3:1 on paper
   ink: '#191a19',
   inkSoft: '#55574f',
-  pencil: '#d3231f', // marks the chosen day, nothing else
+  pencil: '#d3231f', // marks what's chosen, nothing else
   darkroom: '#0c0c0b', // camera background
   light: '#f3f3f0',
   lightSoft: '#c9cac5',
@@ -26,6 +28,15 @@ export const type = {
 } as const;
 
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
+
+/**
+ * Headings are large already, so they grow less with the phone's text size.
+ * Smaller text follows it all the way.
+ */
+export const headingScale = 1.3;
+
+/** How things look while a finger is on them. */
+export const pressed = { opacity: 0.6 } as const;
 
 /** Smallest comfortable touch target. */
 export const touch = 48;

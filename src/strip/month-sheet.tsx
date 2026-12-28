@@ -5,7 +5,7 @@ import { PencilLoop } from '@/components/pencil-loop';
 import { daysInMonth, keyOf, MONTHS, type Month } from '@/dates';
 import type { Day } from '@/storage/day';
 import { photoUri } from '@/storage/photos';
-import { colors, space, type } from '@/theme';
+import { colors, pressed, space, type } from '@/theme';
 
 const COLUMNS = 7;
 
@@ -44,7 +44,7 @@ export function MonthSheet({ shown, days, today, selected, onSelect, onTakePhoto
                 accessibilityLabel={photo ? name : isToday ? `${name}, take today’s photo` : `${name}, no photo`}
                 accessibilityState={{ selected: key === selected }}
                 onPress={() => (photo ? onSelect(key) : onTakePhoto())}
-                style={[styles.day, key === selected && styles.above]}
+                style={({ pressed: down }) => [styles.day, key === selected && styles.above, down && pressed]}
               >
                 <View>
                   {photo ? (
