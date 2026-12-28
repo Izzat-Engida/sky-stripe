@@ -47,7 +47,7 @@ Then scan the QR code with a phone that has Expo Go, or press `a` to open an And
 | `src/reminder/` | The daily reminder |
 | `src/squeeze/` | The animation from photo to stripe |
 | `src/storage/` | Saves each day's colors, photo, date and time on the phone, and your settings |
-| `src/strip/` | The year strip and the month of photos |
+| `src/strip/` | The year strip, the month of photos and the first-run screen |
 | `src/theme.ts` | Colors, fonts and spacing |
 | `tools/color-test/` | Tries the color code on your own photos |
 
@@ -67,3 +67,7 @@ Phone cameras correct color automatically, so different skies can come out looki
 3. Open `tools/color-test/out/report.png`. It shows each photo with its guide box, then the strip at three boost levels.
 
 If the box catches a roof, move it with `npm start -- --box left,top,width,height`, in percent of the photo.
+
+## Credits
+
+The example sky on the first screen is [Sunset sky silhouette](https://commons.wikimedia.org/wiki/File:Sunset_sky_silhouette.jpg) from Wikimedia Commons (CC0).

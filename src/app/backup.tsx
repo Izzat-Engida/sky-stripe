@@ -24,7 +24,7 @@ import type { Day } from '@/storage/day';
 import { getAllDays } from '@/storage/days';
 import { getLastBackup, saveLastBackup } from '@/storage/settings';
 import { count } from '@/text';
-import { colors, space, type } from '@/theme';
+import { colors, column, space, type } from '@/theme';
 
 const megabytes = (bytes: number) => `${Math.max(1, Math.round(bytes / 1_000_000))} MB`;
 
@@ -59,7 +59,10 @@ export default function BackupScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      load().catch((error) => console.error('Could not load the days', error));
+      load().catch((error) => {
+        console.error('Could not load the days', error);
+        setBackupProblem('Your photos didn’t load. Close this screen and open it again.');
+      });
     }, [load]),
   );
 
@@ -226,7 +229,7 @@ export default function BackupScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
-  body: { paddingHorizontal: space.md, gap: 40 },
+  body: { ...column, paddingHorizontal: space.md, gap: 40 },
   part: { gap: 12 },
   heading: { ...type.heading, color: colors.ink },
   label: { ...type.label, color: colors.ink },

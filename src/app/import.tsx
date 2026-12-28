@@ -11,13 +11,14 @@ import { GuideFrame } from '@/camera/guide-frame';
 import { processPhoto } from '@/camera/process-photo';
 import { Button } from '@/components/button';
 import { ScreenTitle } from '@/components/screen-title';
+import { TextButton } from '@/components/text-button';
 import { dateText } from '@/dates';
 import { firstChoice, takenAt, toggle, type Pick } from '@/import/choose';
 import { refreshReminders } from '@/reminder/schedule';
 import { getDay, recordDay } from '@/storage/days';
 import { discard, photos } from '@/storage/photos';
 import { count } from '@/text';
-import { colors, pressed, space, touch, type } from '@/theme';
+import { colors, column, pressed, space, type } from '@/theme';
 
 /** Each picked photo is copied at full size first, so a whole year at once could fill the phone. */
 const LIMIT = 50;
@@ -120,8 +121,9 @@ export default function ImportScreen() {
     );
     setChosen((all) => all.filter((uri) => !added.includes(uri)));
     setAdding(null);
+    const kept = added.length > 0 ? `${count(added.length, 'day')} added. ` : '';
     setProblem(
-      `${count(added.length, 'day')} added. ${count(failed, 'photo')} didn’t work. Check that your phone has free space, then try again.`,
+      `${kept}${count(failed, 'photo')} didn’t work. Check that your phone has free space, then try again.`,
     );
   }
 
@@ -197,9 +199,7 @@ export default function ImportScreen() {
       ) : null}
       <View style={styles.footer}>
         {picks !== null ? (
-          <Pressable accessibilityRole="button" disabled={busy} onPress={choose} style={({ pressed: down }) => [styles.again, down && pressed]}>
-            <Text style={[styles.label, busy && styles.out]}>Choose again</Text>
-          </Pressable>
+          <TextButton label="Choose again" disabled={busy} onPress={choose} />
         ) : null}
         {picks === null || picks.length > 0 ? (
           <Button
@@ -226,7 +226,7 @@ export default function ImportScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   scroll: { flex: 1 },
-  body: { paddingHorizontal: space.md, paddingBottom: space.md, gap: space.sm },
+  body: { ...column, paddingHorizontal: space.md, paddingBottom: space.md, gap: space.sm },
   label: { ...type.label, color: colors.ink },
   hint: { ...type.body, color: colors.inkSoft },
 
@@ -244,11 +244,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.ink,
   },
-  date: { ...type.body, fontSize: 13, lineHeight: 18, paddingTop: space.xs, color: colors.ink },
-  note: { ...type.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft },
+  date: { ...type.small, paddingTop: space.xs, color: colors.ink },
+  note: { ...type.small, color: colors.inkSoft },
 
-  problem: { paddingTop: space.sm, paddingHorizontal: space.md },
+  problem: { ...column, paddingTop: space.sm, paddingHorizontal: space.md },
   footer: {
+    ...column,
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
@@ -257,6 +258,5 @@ const styles = StyleSheet.create({
     paddingTop: space.sm,
     paddingHorizontal: space.md,
   },
-  again: { minHeight: touch, justifyContent: 'center' },
   button: { flexGrow: 1, maxWidth: 240 },
 });

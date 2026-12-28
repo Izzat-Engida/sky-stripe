@@ -20,7 +20,9 @@ import { GuideFrame } from '@/camera/guide-frame';
 import { GUIDE } from '@/camera/guide';
 import { processShot, type ProcessedShot } from '@/camera/process-photo';
 import { CloseButton } from '@/components/close-button';
+import { Button } from '@/components/button';
 import { StripeView } from '@/components/stripe-view';
+import { TextButton } from '@/components/text-button';
 import { MONTHS, parseKey } from '@/dates';
 import { refreshReminders } from '@/reminder/schedule';
 import { useSqueeze } from '@/squeeze/squeeze';
@@ -28,7 +30,7 @@ import { momentOf } from '@/storage/day';
 import { recordDay } from '@/storage/days';
 import { photos, photoUri } from '@/storage/photos';
 import { useYear } from '@/storage/use-year';
-import { colors, headingScale, pressed, space, touch, type } from '@/theme';
+import { colors, headingScale, off, pressed, space, type } from '@/theme';
 import { useToday } from '@/use-today';
 
 /** Space for the header and buttons around the camera view. */
@@ -144,15 +146,14 @@ export default function CameraScreen() {
 
       {permission === null ? null : !permission.granted ? (
         <View style={styles.ask}>
-          <Text style={styles.askTitle}>Sky Strip needs your camera</Text>
+          <Text maxFontSizeMultiplier={headingScale} style={styles.askTitle}>Sky Strip needs your camera</Text>
           <Text style={styles.message}>It takes one photo of the sky a day. Photos stay on this phone.</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={permission.canAskAgain ? requestPermission : () => Linking.openSettings()}
-            style={({ pressed: down }) => [styles.askButton, down && pressed]}
-          >
-            <Text style={styles.askButtonText}>{permission.canAskAgain ? 'Allow camera' : 'Open settings'}</Text>
-          </Pressable>
+          <Button
+            light
+            label={permission.canAskAgain ? 'Allow camera' : 'Open settings'}
+            onPress={() => void (permission.canAskAgain ? requestPermission() : Linking.openSettings())}
+            style={styles.askButton}
+          />
         </View>
       ) : (
         <>
@@ -181,9 +182,8 @@ export default function CameraScreen() {
           <View style={styles.controls}>
             <View style={styles.side}>
               {shot && !retaken ? (
-                <Pressable accessibilityRole="button" disabled={busy} onPress={retake} style={({ pressed: down }) => [styles.textButton, down && pressed]}>
-                  <Text style={styles.textButtonLabel}>Retake</Text>
-                </Pressable>
+                // There's only one, so the button says so before it's used.
+                <TextButton label="Retake once" color={colors.light} disabled={busy} onPress={retake} />
               ) : !shot && latest ? (
                 <Image
                   source={photoUri(latest.photo)}
@@ -193,21 +193,14 @@ export default function CameraScreen() {
               ) : null}
             </View>
             {shot ? (
-              <Pressable
-                accessibilityRole="button"
-                disabled={busy}
-                onPress={() => keep(shot)}
-                style={({ pressed }) => [styles.keep, (pressed || busy) && styles.dim]}
-              >
-                <Text style={styles.keepLabel}>Keep</Text>
-              </Pressable>
+              <Button light label="Keep" busy={busy} onPress={() => keep(shot)} style={styles.keep} />
             ) : (
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Take photo"
                 disabled={!ready || busy}
                 onPress={takePhoto}
-                style={({ pressed }) => [styles.shutter, (pressed || !ready) && styles.dim]}
+                style={({ pressed: down }) => [styles.shutter, down && pressed, !ready && !busy && off]}
               >
                 <View style={styles.shutterFill}>
                   {busy ? <ActivityIndicator color={colors.darkroom} /> : null}
@@ -251,28 +244,9 @@ const styles = StyleSheet.create({
     borderColor: colors.light,
   },
   shutterFill: { flex: 1, borderRadius: 30, backgroundColor: colors.light, justifyContent: 'center' },
-  keep: {
-    minWidth: 120,
-    height: 72,
-    borderRadius: 4,
-    backgroundColor: colors.light,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  keepLabel: { ...type.label, color: colors.ink },
-  dim: { opacity: 0.6 },
-  textButton: { minHeight: touch, minWidth: touch, justifyContent: 'center' },
-  textButtonLabel: { ...type.label, color: colors.light },
+  keep: { minWidth: 120, minHeight: 72 },
 
   ask: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.sm, padding: space.xl },
-  askTitle: { ...type.label, color: colors.light, textAlign: 'center' },
-  askButton: {
-    marginTop: space.md,
-    minHeight: touch,
-    paddingHorizontal: space.lg,
-    justifyContent: 'center',
-    borderRadius: 4,
-    backgroundColor: colors.light,
-  },
-  askButtonText: { ...type.label, color: colors.ink },
+  askTitle: { ...type.heading, color: colors.light, textAlign: 'center' },
+  askButton: { marginTop: space.md },
 });

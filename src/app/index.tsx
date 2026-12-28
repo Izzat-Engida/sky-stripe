@@ -13,8 +13,9 @@ import { clockTime } from '@/storage/day';
 import { photoUri } from '@/storage/photos';
 import { useYear } from '@/storage/use-year';
 import { MonthSheet } from '@/strip/month-sheet';
+import { Welcome } from '@/strip/welcome';
 import { YEAR_HEIGHT, YearStrip } from '@/strip/year-strip';
-import { colors, headingScale, pressed, space, touch, type } from '@/theme';
+import { colors, column, headingScale, pressed, space, touch, type } from '@/theme';
 import { useToday } from '@/use-today';
 
 const NONE: never[] = [];
@@ -69,7 +70,7 @@ export default function StripScreen() {
   const reminderText = !reminder
     ? { short: '', full: 'Reminder' }
     : blocked
-      ? { short: 'Blocked', full: 'Reminder, blocked by your phone' }
+      ? { short: 'Reminder off', full: 'Reminder, blocked by your phone' }
       : reminder.on
         ? { short: timeText(reminder.minutes), full: `Reminder at ${timeText(reminder.minutes)}` }
         : { short: 'Remind me', full: 'Remind me each day' };
@@ -85,81 +86,90 @@ export default function StripScreen() {
         onStep={step}
       />
 
-      <View style={styles.header}>
-        <Text
-          accessibilityRole="header"
-          adjustsFontSizeToFit
-          maxFontSizeMultiplier={headingScale}
-          numberOfLines={1}
-          style={styles.title}
-        >
-          {MONTHS[shown.month]}
-          {shown.year === thisMonth.year ? null : <Text style={styles.year}> {shown.year}</Text>}
-        </Text>
-        <IconButton label="Previous month" icon={ChevronLeft} disabled={!canStep(-1)} onPress={() => step(-1)} />
-        <IconButton label="Next month" icon={ChevronRight} disabled={!canStep(1)} onPress={() => step(1)} />
-        <IconButton label="Export" icon={Share} onPress={() => router.push({ pathname: '/export', params: { year: shown.year } })} />
-      </View>
-
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} alwaysBounceVertical={false}>
-        <MonthSheet
-          shown={shown}
-          days={inMonth}
-          today={today}
-          selected={selected?.day ?? null}
-          onSelect={setChosenDay}
+      {firstDay === null && days === null ? null : firstDay === null ? (
+        <Welcome
           onTakePhoto={openCamera}
+          onAddPhotos={() => router.push('/import')}
+          onRestore={() => router.push('/backup')}
         />
-        <View style={styles.links}>
-          <SheetLink
-            icon={Bell}
-            text={reminderText.short}
-            label={reminderText.full}
-            onPress={() => router.push('/reminder')}
-          />
-          <SheetLink
-            icon={ImagePlus}
-            text="Add photos"
-            label="Add photos from your gallery"
-            onPress={() => router.push('/import')}
-          />
-          <SheetLink
-            icon={Archive}
-            text="Back up"
-            label="Back up or restore your strip"
-            onPress={() => router.push('/backup')}
-          />
-        </View>
-      </ScrollView>
-
-      <View style={styles.footer}>
-        {selected ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityHint="Opens the photo"
-            onPress={() => router.push({ pathname: '/day/[day]', params: { day: selected.day } })}
-            style={({ pressed: down }) => [styles.chosen, down && pressed]}
-          >
-            <Image source={photoUri(selected.photo)} style={styles.thumb} />
-            <View style={styles.chosenText}>
-              <Text style={styles.label}>
-                {weekday(selected.day)} {parseKey(selected.day).date}
-              </Text>
-              <Text style={styles.hint}>Taken at {clockTime(selected)}</Text>
-            </View>
-          </Pressable>
-        ) : (
-          <View style={styles.chosenText}>
-            {days === null ? null : (
-              <>
-                <Text style={styles.label}>{firstDay ? 'No photos this month' : 'No photos yet'}</Text>
-                {firstDay ? null : <Text style={styles.hint}>Your first sky starts the strip</Text>}
-              </>
-            )}
+      ) : (
+        <>
+          <View style={styles.header}>
+            <Text
+              accessibilityRole="header"
+              adjustsFontSizeToFit
+              maxFontSizeMultiplier={headingScale}
+              numberOfLines={1}
+              style={styles.title}
+            >
+              {MONTHS[shown.month]}
+              {shown.year === thisMonth.year ? null : <Text style={styles.year}> {shown.year}</Text>}
+            </Text>
+            <IconButton label="Previous month" icon={ChevronLeft} disabled={!canStep(-1)} onPress={() => step(-1)} />
+            <IconButton label="Next month" icon={ChevronRight} disabled={!canStep(1)} onPress={() => step(1)} />
+            <IconButton
+              label="Prints"
+              icon={Share}
+              onPress={() => router.push({ pathname: '/export', params: { year: shown.year } })}
+            />
           </View>
-        )}
-        <IconButton label="Take today’s photo" icon={Camera} filled onPress={openCamera} />
-      </View>
+
+          <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} alwaysBounceVertical={false}>
+            <MonthSheet
+              shown={shown}
+              days={inMonth}
+              today={today}
+              selected={selected?.day ?? null}
+              onSelect={setChosenDay}
+              onTakePhoto={openCamera}
+            />
+            <View style={styles.links}>
+              <SheetLink
+                icon={Bell}
+                text={reminderText.short}
+                label={reminderText.full}
+                onPress={() => router.push('/reminder')}
+              />
+              <SheetLink
+                icon={ImagePlus}
+                text="Add photos"
+                label="Add photos from your gallery"
+                onPress={() => router.push('/import')}
+              />
+              <SheetLink
+                icon={Archive}
+                text="Back up"
+                label="Back up or restore your strip"
+                onPress={() => router.push('/backup')}
+              />
+            </View>
+          </ScrollView>
+
+          <View style={styles.footer}>
+            {selected ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityHint="Opens the photo"
+                onPress={() => router.push({ pathname: '/day/[day]', params: { day: selected.day } })}
+                style={({ pressed: down }) => [styles.chosen, down && pressed]}
+              >
+                <Image source={photoUri(selected.photo)} style={styles.thumb} />
+                <View style={styles.chosenText}>
+                  <Text style={styles.label}>
+                    {weekday(selected.day)} {parseKey(selected.day).date}
+                  </Text>
+                  <Text style={styles.hint}>Taken at {clockTime(selected)}</Text>
+                </View>
+              </Pressable>
+            ) : (
+              <View style={styles.chosenText}>
+                {days === null ? null : <Text style={styles.label}>No photos this month</Text>}
+              </View>
+            )}
+            <IconButton label="Take today’s photo" icon={Camera} filled onPress={openCamera} />
+          </View>
+        </>
+      )}
     </View>
   );
 }
@@ -183,6 +193,7 @@ function SheetLink({ icon: Icon, text, label, onPress }: LinkProps) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   header: {
+    ...column,
     flexDirection: 'row',
     alignItems: 'center',
     paddingLeft: space.md,
@@ -193,10 +204,11 @@ const styles = StyleSheet.create({
   year: { ...type.body, letterSpacing: 0, color: colors.inkSoft },
   scroll: { flex: 1 },
   // Room above for the pencil circle, which reaches outside its photo.
-  scrollContent: { paddingTop: space.sm, paddingBottom: space.md },
+  scrollContent: { ...column, paddingTop: space.sm, paddingBottom: space.md },
   links: { flexDirection: 'row', gap: space.sm, paddingTop: space.sm, paddingHorizontal: space.md },
   link: { flex: 1, minHeight: touch, justifyContent: 'center', gap: space.xs, paddingVertical: space.sm },
   footer: {
+    ...column,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,

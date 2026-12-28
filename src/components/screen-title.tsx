@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, headingScale, space, type } from '@/theme';
+import { colors, column, headingScale, space, type } from '@/theme';
 
 import { CloseButton } from './close-button';
 
@@ -18,6 +18,7 @@ export function ScreenTitle({ children }: { children: string }) {
 
 const styles = StyleSheet.create({
   header: {
+    ...column,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

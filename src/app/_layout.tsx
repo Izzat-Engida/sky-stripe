@@ -7,7 +7,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { useReducedMotion } from 'react-native-reanimated';
 
+import { ProblemScreen } from '@/components/problem-screen';
 import { ReminderWatcher } from '@/reminder/reminder-watcher';
 import { SqueezeProvider } from '@/squeeze/squeeze';
 import { migrate } from '@/storage/days';
@@ -15,7 +17,10 @@ import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
+export { ProblemScreen as ErrorBoundary };
+
 export default function Layout() {
+  const reduced = useReducedMotion();
   const [loaded, error] = useFonts({
     InstrumentSans_400Regular,
     InstrumentSans_500Medium,
@@ -34,12 +39,21 @@ export default function Layout() {
     <SQLiteProvider databaseName="sky-strip.db" onInit={migrate}>
       <StatusBar style="dark" />
       <SqueezeProvider>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            animation: reduced ? 'fade' : 'default',
+            contentStyle: { backgroundColor: colors.paper },
+          }}
+        >
           <Stack.Screen name="index" />
           <Stack.Screen
             name="camera"
             // Not a modal: iOS would draw it above the squeeze.
-            options={{ animation: 'slide_from_bottom', contentStyle: { backgroundColor: colors.darkroom } }}
+            options={{
+              animation: reduced ? 'fade' : 'slide_from_bottom',
+              contentStyle: { backgroundColor: colors.darkroom },
+            }}
           />
           <Stack.Screen
             name="day/[day]"

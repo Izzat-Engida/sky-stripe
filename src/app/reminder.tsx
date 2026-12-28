@@ -1,4 +1,5 @@
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -7,14 +8,21 @@ import { ScreenTitle } from '@/components/screen-title';
 import { Toggle } from '@/components/toggle';
 import { timeText } from '@/reminder/plan';
 import { useReminder } from '@/reminder/use-reminder';
-import { colors, pressed, space, type } from '@/theme';
+import { colors, column, pressed, space, type } from '@/theme';
 
 export default function ReminderScreen() {
   const insets = useSafeAreaInsets();
-  const { reminder, permission, blocked, change, ask } = useReminder();
+  const { reminder, failed, permission, blocked, change, ask } = useReminder();
 
-  const run = (work: Promise<void>) =>
-    void work.catch((error) => console.error('Could not change the reminder', error));
+  const [problem, setProblem] = useState<string | null>(null);
+
+  function run(work: Promise<void>) {
+    setProblem(null);
+    work.catch((error) => {
+      console.error('Could not change the reminder', error);
+      setProblem('That change didn’t work. Try again.');
+    });
+  }
 
   async function turn(on: boolean) {
     if (!reminder) return;
@@ -74,7 +82,14 @@ export default function ReminderScreen() {
               One notification a day. It won’t come if you’ve already taken that day’s photo.
             </Text>
           )}
+          {problem ? (
+            <Text accessibilityLiveRegion="polite" style={[styles.label, styles.problem]}>
+              {problem}
+            </Text>
+          ) : null}
         </ScrollView>
+      ) : failed ? (
+        <Text style={[styles.hint, styles.body]}>The reminder didn’t load. Close this screen and open it again.</Text>
       ) : null}
     </View>
   );
@@ -82,10 +97,11 @@ export default function ReminderScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
-  body: { paddingHorizontal: space.md },
+  body: { ...column, paddingHorizontal: space.md },
   row: { minHeight: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   label: { ...type.label, flexShrink: 1, color: colors.ink },
   time: { ...type.heading, color: colors.ink },
   hint: { ...type.body, color: colors.inkSoft, paddingTop: space.sm },
+  problem: { paddingTop: space.md },
   blocked: { alignItems: 'flex-start', gap: space.md },
 });

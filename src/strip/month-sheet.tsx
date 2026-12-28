@@ -71,6 +71,6 @@ const styles = StyleSheet.create({
   above: { zIndex: 1 },
   frame: { width: '100%', aspectRatio: 3 / 4, backgroundColor: colors.empty },
   waiting: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.ink },
-  number: { ...type.body, fontSize: 13, lineHeight: 18, color: colors.inkSoft },
+  number: { ...type.small, color: colors.inkSoft },
   numberToday: { color: colors.ink, fontFamily: type.label.fontFamily },
 });

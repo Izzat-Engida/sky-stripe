@@ -5,7 +5,16 @@ import { test } from 'node:test';
 import type { RGB } from '../color/stripe.ts';
 import { dayKey } from '../dates.ts';
 import { clockTime, decodeStripe, encodeStripe, momentOf } from './day.ts';
-import { getDay, getFirstDay, getYear, migrate, recordDay as record, type Database, type PhotoFiles } from './days.ts';
+import {
+  deleteDay,
+  getDay,
+  getFirstDay,
+  getYear,
+  migrate,
+  recordDay as record,
+  type Database,
+  type PhotoFiles,
+} from './days.ts';
 import { getReminder, saveReminder } from './settings.ts';
 
 /** Node's own SQLite behind the same methods expo-sqlite has. */
@@ -125,4 +134,26 @@ test('photos from before reminders existed survive the update', async () => {
   await migrate(db);
   assert.deepEqual(await getYear(db, 2026), [saved]);
   assert.equal((await getReminder(db)).on, false);
+});
+
+test('deleting a day removes its photo and leaves the others', async () => {
+  const db = await openDatabase();
+  const photos = fakePhotos();
+  const first = await recordDay(db, photos, { photoUri: 'a', stripe: BLUE, takenAt: new Date(2027, 0, 1, 18) });
+  const second = await recordDay(db, photos, { photoUri: 'b', stripe: GRAY, takenAt: new Date(2027, 0, 2, 18) });
+
+  await deleteDay(db, photos, first);
+  assert.equal(await getDay(db, first.day), null);
+  assert.deepEqual((await getYear(db, 2027)).map(({ day }) => day), [second.day]);
+  assert.deepEqual([...photos.files], [second.photo]);
+});
+
+test('a day that cannot be deleted keeps its photo', async () => {
+  const db = await openDatabase();
+  const photos = fakePhotos();
+  const day = await recordDay(db, photos, { photoUri: 'a', stripe: BLUE, takenAt: new Date(2027, 0, 1, 18) });
+  const broken = { ...db, runAsync: async () => Promise.reject(new Error('disk error')) } as unknown as Database;
+
+  await assert.rejects(deleteDay(broken, photos, day));
+  assert.deepEqual([...photos.files], [day.photo]);
 });

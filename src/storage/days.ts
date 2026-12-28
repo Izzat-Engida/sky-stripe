@@ -57,6 +57,12 @@ export async function getDay(db: Database, day: string): Promise<Day | null> {
   return row ? toDay(row) : null;
 }
 
+/** Deletes a day, and then its photo. The day goes first, so a failure never leaves a day without its photo. */
+export async function deleteDay(db: Database, photos: PhotoFiles, { day, photo }: Pick<Day, 'day' | 'photo'>) {
+  await db.runAsync('DELETE FROM days WHERE day = ?', day);
+  photos.remove(photo);
+}
+
 /** The very first photographed day, or null before there is one. */
 export async function getFirstDay(db: Database): Promise<string | null> {
   const row = await db.getFirstAsync<{ day: string }>('SELECT day FROM days ORDER BY day LIMIT 1');

@@ -9,11 +9,14 @@ type Loaded = { year: number; days: Day[]; firstDay: string | null };
 
 /**
  * The year's photographed days, reloaded whenever the screen comes back.
+ * If they can't be read, the error goes to the screen that offers to try again.
  * `days` is null while loading. `firstDay` is the first photo of any year.
  */
 export function useYear(year: number): { days: Day[] | null; firstDay: string | null } {
   const db = useSQLiteContext();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [failure, setFailure] = useState<unknown>(null);
+  if (failure) throw failure;
 
   useFocusEffect(
     useCallback(() => {
@@ -22,7 +25,9 @@ export function useYear(year: number): { days: Day[] | null; firstDay: string | 
         .then(([days, firstDay]) => {
           if (current) setLoaded({ year, days, firstDay });
         })
-        .catch((error) => console.error('Could not load the year', error));
+        .catch((error) => {
+          if (current) setFailure(error ?? new Error('Could not load the year'));
+        });
       return () => {
         current = false;
       };

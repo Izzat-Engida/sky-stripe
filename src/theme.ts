@@ -25,6 +25,7 @@ export const type = {
   heading: { fontFamily: fonts.heading, fontSize: 28, lineHeight: 40 },
   label: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 22 },
   body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 20 },
+  small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
 } as const;
 
 export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
@@ -37,6 +38,12 @@ export const headingScale = 1.3;
 
 /** How things look while a finger is on them. */
 export const pressed = { opacity: 0.6 } as const;
+
+/** How controls look when they can't be used. */
+export const off = { opacity: 0.38 } as const;
+
+/** Keeps text and photos a readable width on tablets. */
+export const column = { width: '100%', maxWidth: 600, alignSelf: 'center' } as const;
 
 /** Smallest comfortable touch target. */
 export const touch = 48;

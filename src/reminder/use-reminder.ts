@@ -13,6 +13,7 @@ export function useReminder() {
   const db = useSQLiteContext();
   const [reminder, setReminder] = useState<Reminder | null>(null);
   const [permission, setPermission] = useState<Permission | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -23,8 +24,12 @@ export function useReminder() {
             if (!current) return;
             setReminder(saved);
             setPermission(allowed);
+            setFailed(false);
           })
-          .catch((error) => console.error('Could not load the reminder', error));
+          .catch((error) => {
+            console.error('Could not load the reminder', error);
+            if (current) setFailed(true);
+          });
       void load();
       // Notifications may have been turned on in Settings while the app was away.
       const listener = AppState.addEventListener('change', (state) => {
@@ -38,8 +43,14 @@ export function useReminder() {
   );
 
   async function change(next: Reminder) {
+    const before = reminder;
     setReminder(next);
-    await saveReminder(db, next);
+    try {
+      await saveReminder(db, next);
+    } catch (error) {
+      setReminder(before);
+      throw error;
+    }
     await refreshReminders(db);
   }
 
@@ -48,5 +59,5 @@ export function useReminder() {
     await refreshReminders(db);
   }
 
-  return { reminder, permission, blocked: reminder?.on === true && permission?.allowed === false, change, ask };
+  return { reminder, failed, permission, blocked: reminder?.on === true && permission?.allowed === false, change, ask };
 }

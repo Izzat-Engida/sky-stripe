@@ -28,7 +28,7 @@ import { renderPrint } from '@/export/render';
 import { useYear } from '@/storage/use-year';
 import { spanImage } from '@/strip/images';
 import { count } from '@/text';
-import { colors, headingScale, pressed, space, type } from '@/theme';
+import { colors, column, headingScale, pressed, space, type } from '@/theme';
 import { useToday } from '@/use-today';
 
 const NAMES: Record<PrintKind, { title: string; note: string; save: string }> = {
@@ -137,7 +137,9 @@ export default function ExportScreen() {
         maxFontSizeMultiplier={headingScale}
         numberOfLines={1}
         style={[styles.label, styles.name]}
-      >{NAMES[of].title}</Text>
+      >
+        {NAMES[of].title}
+      </Text>
       <Text style={styles.hint}>{NAMES[of].note}</Text>
     </Pressable>
   );
@@ -229,7 +231,7 @@ export default function ExportScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.paper },
   scroll: { flex: 1 },
-  body: { paddingHorizontal: space.md, paddingBottom: space.md, gap: space.lg },
+  body: { ...column, paddingHorizontal: space.md, paddingBottom: space.md, gap: space.lg },
   label: { ...type.label, color: colors.ink },
   hint: { ...type.body, color: colors.inkSoft },
   center: { textAlign: 'center' },
@@ -244,7 +246,7 @@ const styles = StyleSheet.create({
   full: { backgroundColor: colors.paper, overflow: 'hidden' },
   phone: { borderRadius: 14 },
 
-  footer: { paddingTop: space.sm, paddingHorizontal: space.md, gap: 12 },
+  footer: { ...column, paddingTop: space.sm, paddingHorizontal: space.md, gap: 12 },
   buttons: { flexDirection: 'row', gap: 12 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xs, padding: space.lg },
 });
