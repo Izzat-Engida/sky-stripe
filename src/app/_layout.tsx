@@ -1,0 +1,42 @@
+import { InstrumentSans_400Regular } from '@expo-google-fonts/instrument-sans/400Regular';
+import { InstrumentSans_500Medium } from '@expo-google-fonts/instrument-sans/500Medium';
+import { Newsreader_400Regular } from '@expo-google-fonts/newsreader/400Regular';
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+
+import { colors } from '@/theme';
+
+SplashScreen.preventAutoHideAsync();
+
+export default function Layout() {
+  const [loaded, error] = useFonts({
+    InstrumentSans_400Regular,
+    InstrumentSans_500Medium,
+    Newsreader_400Regular,
+  });
+  // If a font fails, carry on with the system font.
+  const ready = loaded || error !== null;
+
+  useEffect(() => {
+    if (ready) SplashScreen.hide();
+  }, [ready]);
+
+  if (!ready) return null;
+
+  return (
+    <>
+      <StatusBar style="dark" />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper } }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen
+          name="camera"
+          options={{ presentation: 'fullScreenModal', contentStyle: { backgroundColor: colors.darkroom } }}
+        />
+        <Stack.Screen name="export" />
+      </Stack>
+    </>
+  );
+}

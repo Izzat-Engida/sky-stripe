@@ -1,29 +1,49 @@
 # Sky Strip
 
-One sky photo a day becomes a stripe. A year of them becomes a single picture you can print.
+Take one photo of the sky each day. Sky Strip turns it into a thin stripe of color and places it beside yesterday's. After a year you have a single picture you can print.
 
-## Build order
+Sky Strip is an Expo (React Native) app for Android and iPhone. It's in early development: the screens are in place, but you can't take photos yet.
 
-One commit per step.
+## How it works
 
-- [ ] 1. Color test: turn 10 sky photos into stripes
-- [ ] 2. App setup: Expo project with the design's fonts and colors
-- [ ] 3. Storage: each day's 24 colors, photo, date and time
-- [ ] 4. Camera: guide box, one button, one retake
-- [ ] 5. Strip screen: the year so far, tap a day, gaps for missed days
-- [ ] 6. Squeeze animation
-- [ ] 7. Daily reminder
-- [ ] 8. Gallery import
-- [ ] 9. Backup and restore
-- [ ] 10. Export: wallpaper, square post and poster
+1. A reminder arrives at a time you choose.
+2. The camera opens with a guide box, to keep roofs and wires out.
+3. The sky inside the box becomes a column of 24 colors, top to bottom, and joins the strip.
 
-## Design
+- **Missed days** leave a thin gap. There are no streaks.
+- **Your photos stay on your phone.** There is no account.
 
-Contact sheet: a month of small photos with the chosen day circled in red pencil, and the whole year as a strip across the top. Newsreader for headings, Instrument Sans for everything else.
+## Run the app
+
+You need Node 22.18 or newer.
+
+```sh
+npm install
+npm start
+```
+
+Then scan the QR code with a phone that has Expo Go, or press `a` to open an Android emulator.
+
+| Command | What it does |
+| --- | --- |
+| `npm start` | Start the development server |
+| `npm run typecheck` | Check types |
+| `npm run lint` | Check code style |
+| `npm test` | Test the color code |
+
+## Project structure
+
+| Path | What's there |
+| --- | --- |
+| `src/app/` | The screens: strip, camera and export |
+| `src/components/` | Shared interface parts |
+| `src/color/` | Turns photo pixels into a stripe |
+| `src/theme.ts` | Colors, fonts and spacing |
+| `tools/color-test/` | Tries the color code on your own photos |
 
 ## Color test
 
-Needs Node 22.18 or newer.
+Phone cameras correct color automatically, so different skies can come out looking alike. This script shows how your photos look as stripes.
 
 1. Put about 10 sky photos (JPG or PNG) in `tools/color-test/photos/`. Git ignores them.
 2. Run:
@@ -34,7 +54,21 @@ Needs Node 22.18 or newer.
    npm start
    ```
 
-3. Open `out/report.png`. It shows each photo with its guide box, then the strip at three boost levels.
+3. Open `tools/color-test/out/report.png`. It shows each photo with its guide box, then the strip at three boost levels.
 
 If the box catches a roof, move it with `npm start -- --box left,top,width,height`, in percent of the photo.
-`npm test` checks the color code in `src/color/stripe.ts`, which the app will share.
+
+## Roadmap
+
+- [x] Color test script
+- [x] App setup: screens, fonts and colors
+- [ ] Storage: each day's colors, photo, date and time
+- [ ] Camera: guide box, one button, one retake
+- [ ] Strip screen: the year so far, tap a day to see its photo
+- [ ] Squeeze animation
+- [ ] Daily reminder
+- [ ] Import from the gallery
+- [ ] Backup and restore
+- [ ] Export: wallpaper, square post and poster
+
+Later: a home screen widget, an Ethiopian calendar view, and strips from two cities side by side.

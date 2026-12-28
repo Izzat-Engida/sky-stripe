@@ -1,0 +1,31 @@
+/** The contact sheet design: photo paper, black ink, one red pencil. */
+
+export const colors = {
+  paper: '#f6f6f4',
+  empty: '#e4e5e3', // a day without a photo
+  ink: '#191a19',
+  inkSoft: '#55574f',
+  pencil: '#d3231f', // marks the chosen day, nothing else
+  darkroom: '#0c0c0b', // camera background
+  light: '#f3f3f0',
+  lightSoft: '#c9cac5',
+} as const;
+
+/** Weights are separate font files, so never set fontWeight with these. */
+export const fonts = {
+  heading: 'Newsreader_400Regular',
+  body: 'InstrumentSans_400Regular',
+  bodyMedium: 'InstrumentSans_500Medium',
+} as const;
+
+export const type = {
+  title: { fontFamily: fonts.heading, fontSize: 40, lineHeight: 48, letterSpacing: -0.4 },
+  heading: { fontFamily: fonts.heading, fontSize: 28, lineHeight: 40 },
+  label: { fontFamily: fonts.bodyMedium, fontSize: 17, lineHeight: 22 },
+  body: { fontFamily: fonts.body, fontSize: 15, lineHeight: 20 },
+} as const;
+
+export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
+
+/** Smallest comfortable touch target. */
+export const touch = 48;

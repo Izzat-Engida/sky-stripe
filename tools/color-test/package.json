@@ -6,8 +6,8 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "start": "node --disable-warning=ExperimentalWarning color-test.ts",
-    "test": "node --disable-warning=ExperimentalWarning --test ../../src/color/stripe.test.ts"
+    "start": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON color-test.ts",
+    "test": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test ../../src/color/stripe.test.ts"
   },
   "dependencies": {
     "sharp": "^0.35.6"

@@ -1,6 +1,26 @@
 node_modules/
 .DS_Store
 
+# Expo
+.expo/
+dist/
+expo-env.d.ts
+*.tsbuildinfo
+.metro-health-check*
+
+# Generated native projects
+/android
+/ios
+
+# Secrets and signing keys
+.env*.local
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+
 # Personal photos and generated reports stay on this machine
 tools/color-test/photos/*
 !tools/color-test/photos/.gitkeep

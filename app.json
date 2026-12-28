@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "Sky Strip",
+    "slug": "sky-strip",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "skystrip",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f6f6f4",
+    "platforms": ["android", "ios"],
+    "ios": {
+      "bundleIdentifier": "com.skystrip.app"
+    },
+    "android": {
+      "package": "com.skystrip.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#f6f6f4",
+        "foregroundImage": "./assets/images/android-icon-foreground.png"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#f6f6f4",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 120
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
