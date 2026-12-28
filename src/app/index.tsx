@@ -3,13 +3,10 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconLink } from '@/components/icon-link';
+import { MONTHS } from '@/dates';
 import { useYear } from '@/storage/use-year';
 import { colors, space, type } from '@/theme';
 
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-];
 const COLUMNS = 7;
 
 export default function StripScreen() {
